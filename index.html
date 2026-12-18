@@ -1,25 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GHPS Karlakoppa — School Website &amp; Media Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@400;600;700&family=Baloo+Tamma+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#faf7f2',
+            pine: { 900: '#1b4332', 800: '#23533f', 700: '#2d6a4f', 50: '#eef6f1' },
+            marigold: { 700: '#b45309', 600: '#d97706', 400: '#fbbf24', 50: '#fffbeb' }
+          },
+          fontFamily: {
+            display: ['"Baloo Tamma 2"', '"Anek Kannada"', 'Inter', 'system-ui', 'sans-serif'],
+            kannada: ['"Anek Kannada"', '"Baloo Tamma 2"', 'Inter', 'sans-serif'],
+            sans: ['Inter', '"Anek Kannada"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
 
-let currentLanguage = "kn";
+    html { overflow-x: clip; }
+    body {
+      background-color: #faf7f2;
+      color: #111827;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: rgba(27, 67, 50, 0.14);
+    }
 
-function changeLanguage() {
-  currentLanguage = currentLanguage === "kn" ? "en" : "kn";
+    .fluid-hero-title { font-size: clamp(1.5rem, 5vw, 2.75rem); }
+    .fluid-section-title { font-size: clamp(1.3rem, 3.4vw, 1.9rem); }
+    .touch-target { min-height: 44px; min-width: 44px; }
 
-  document.documentElement.lang = currentLanguage;
+    .scroll-fade-x {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    }
+    .scroll-fade-x::-webkit-scrollbar { display: none; }
+    .scroll-fade-x > * { scroll-snap-align: start; }
 
-  document.querySelectorAll("[data-en]").forEach(element => {
-    element.textContent = element.dataset[currentLanguage];
-  });
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.08) translate3d(-1.5%, -1.2%, 0); }
+      100% { transform: scale(1.03) translate3d(1.2%, -0.6%, 0); }
+    }
+    .ken-burns-active {
+      animation: kenBurnsSlow 16s var(--ease-editorial) infinite alternate;
+      will-change: transform;
+    }
 
-  document.querySelector(".lang-btn").textContent =
-    currentLanguage === "kn" ? "English" : "ಕನ್ನಡ";
-}
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .card-enter {
+      animation: cardEnter 0.55s var(--ease-editorial) both;
+      animation-delay: var(--stagger, 0ms);
+    }
 
-function toggleMenu() {
-  document.getElementById("nav").classList.toggle("show");
-}
+    .media-card {
+      transition: transform 0.35s var(--ease-editorial), box-shadow 0.35s var(--ease-editorial);
+    }
+    @media (hover: hover) {
+      .media-card:hover {
+        transform: translateY(-4px) rotateX(1.5deg);
+        box-shadow: 0 18px 32px -18px rgba(27, 67, 50, 0.35);
+      }
+    }
 
-document.querySelectorAll("#nav a").forEach(link => {
-  link.addEventListener("click", () => {
-    document.getElementById("nav").classList.remove("show");
-  });
-});
+    .album-collapse {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.35s var(--ease-editorial);
+    }
+    .album-collapse.is-collapsed { grid-template-rows: 0fr; }
+    .album-collapse-inner { overflow: hidden; }
+
+    @keyframes crossfadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .lightbox-fade { animation: crossfadeIn 0.35s var(--ease-editorial) both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ken-burns-active, .card-enter, .lightbox-fade { animation: none !important; }
+      .media-card, .album-collapse { transition: none !important; }
+    }
+
+    .mobile-bottom-nav { padding-bottom: calc(0.45rem + var(--safe-bottom)); }
+    @media (max-width: 767px) {
+      .has-mobile-nav { padding-bottom: calc(5.25rem + var(--safe-bottom)); }
+      .mobile-sheet-backdrop { align-items: flex-end !important; padding: 0 !important; }
+      .mobile-sheet-panel {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: 90dvh !important;
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        border-top-left-radius: 1.5rem !important;
+        border-top-right-radius: 1.5rem !important;
+        padding-bottom: var(--safe-bottom);
+      }
+    }
+
+    .print-only { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff !important; color: #111827 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+      th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+      th { background: #eef6f1 !important; color: #1b4332 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+  <!-- Sticky Editorial Masthead -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-stone-200/90 no-print" style="padding-top: var(--safe-top);">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl bg-pine-900 text-marigold-400 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+          GHPS
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-baseline gap-x-2">
+            <h1 class="font-display text-base sm:text-xl font-bold text-pine-900 leading-tight truncate">GHPS Karlakoppa</h1>
+            <span class="font-kannada text-xs sm:text-sm font-semibold text-stone-600 truncate">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</span>
+          </div>
+          <p class="text-[11px] text-stone-500 truncate">Badami Taluk · Bagalkot District · Karnataka</p>
+        </div>
+      </a>
+
+      <button type="button" onclick="openMobileMoreSheet()" aria-label="Open quick actions"
+              class="md:hidden touch-target rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-800 px-3 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer">
+        <span>More</span>
+        <span id="mobilePendingDot" class="hidden w-2 h-2 rounded-full bg-marigold-600"></span>
+      </button>
+
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1.5">
+        <a href="#vision-mission" class="touch-target inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold text-stone-700 hover:text-pine-900 hover:bg-stone-100">Vision &amp; Mission</a>
+        <a href="#activities" class="touch-target inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold text-stone-700 hover:text-pine-900 hover:bg-stone-100">Activities</a>
+        <a href="#contact" class="touch-target inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-semibold text-stone-700 hover:text-pine-900 hover:bg-stone-100">Contact</a>
+        <label for="academicYearSelect" class="sr-only">Academic Year</label>
+        <select id="academicYearSelect" onchange="syncYearSelectors(this.value)"
+                class="touch-target rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-pine-700">
+          <option value="2026-27" selected>AY 2026-27</option>
+          <option value="2025-26">AY 2025-26</option>
+        </select>
+        <button type="button" onclick="window.print()"
+                class="touch-target rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-800 px-3 py-1.5 text-sm font-semibold cursor-pointer">Print A4</button>
+        <button id="moderationBtn" type="button" onclick="openModerationModal()"
+                class="hidden items-center gap-1.5 touch-target rounded-lg bg-marigold-50 hover:bg-amber-100 text-amber-950 border border-amber-300 px-3 py-1.5 text-sm font-semibold cursor-pointer">
+          Moderation
+          <span id="pendingBadge" class="rounded-full bg-marigold-700 text-white text-xs font-bold px-1.5 py-0.5">0</span>
+        </button>
+        <button id="headerAuthBtn" type="button" onclick="handleHeaderAuthClick()"
+                class="touch-target rounded-lg bg-pine-900 hover:bg-pine-800 text-white px-3.5 py-1.5 text-sm font-semibold cursor-pointer">Staff Login</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="has-mobile-nav flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-12">
+    <!-- Hero Showcase: Main Photos -->
+    <section class="space-y-3.5 no-print" aria-label="School Main Photos Showcase">
+      <div class="relative rounded-3xl overflow-hidden bg-pine-900 border border-stone-200 shadow-sm">
+        <div id="heroStage" class="relative h-[320px] sm:h-[440px] lg:h-[500px] w-full overflow-hidden"></div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/35 to-transparent"></div>
+        <div class="relative z-10 -mt-60 sm:-mt-64 p-5 sm:p-9 lg:p-11 flex flex-col justify-end min-h-[240px] sm:min-h-[256px] gap-4 text-white">
+          <div class="max-w-3xl space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-marigold-400 text-stone-950 text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5">Main Campus</span>
+              <span id="heroSlideTag" class="rounded-full bg-white/15 border border-white/20 text-stone-100 text-[11px] font-semibold px-3 py-0.5">GHPS Karlakoppa</span>
+            </div>
+            <h2 id="heroSlideTitle" class="fluid-hero-title font-display font-bold leading-[1.12]">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</h2>
+            <p id="heroSlideCaption" class="text-xs sm:text-base text-stone-200 leading-relaxed max-w-2xl">Grounded in Kannada heritage, joyful classrooms, and community trust.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <a href="#activities" class="touch-target inline-flex items-center rounded-xl bg-white text-pine-900 hover:bg-stone-100 text-xs sm:text-sm font-bold px-4 py-2">Browse Activities</a>
+              <a href="#contact" class="touch-target inline-flex items-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold px-4 py-2">Contact</a>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="stepHeroSlide(-1)" aria-label="Previous main photo" class="touch-target w-11 h-11 rounded-full bg-stone-950/75 hover:bg-stone-900 border border-white/20 text-white text-xl font-bold flex items-center justify-center cursor-pointer">&lsaquo;</button>
+              <button id="heroPlayPauseBtn" type="button" onclick="toggleHeroPlayback()" aria-pressed="true" class="touch-target rounded-full bg-stone-950/75 hover:bg-stone-900 border border-white/20 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer">Pause</button>
+              <button type="button" onclick="stepHeroSlide(1)" aria-label="Next main photo" class="touch-target w-11 h-11 rounded-full bg-stone-950/75 hover:bg-stone-900 border border-white/20 text-white text-xl font-bold flex items-center justify-center cursor-pointer">&rsaquo;</button>
+              <div id="heroIndicators" class="flex items-center gap-1.5 ml-1" role="tablist" aria-label="Hero slides"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Classes</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">1 – 8</p></div>
+        <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Medium</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">Kannada</p></div>
+        <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Programs</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">Eco &amp; Sports</p></div>
+        <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Governance</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">SMC Verified</p></div>
+      </div>
+    </section>
+
+    <!-- Vision & Mission -->
+    <section id="vision-mission" class="scroll-mt-20 space-y-4 no-print" aria-label="Vision and Mission">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-marigold-700">Foundations</p>
+          <h2 class="fluid-section-title font-display font-bold text-pine-900">Vision &amp; Mission</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-500">Bilingual statement · ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <article class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full bg-pine-50 text-pine-900 text-xs font-bold px-3 py-1">Vision · ದೃಷ್ಟಿಕೋನ</span>
+            <span class="text-xs font-semibold text-stone-400">01</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-pine-900">Confident, Curious &amp; Compassionate Learners</h3>
+          <p class="text-sm text-stone-700 leading-relaxed">To nurture every child at GHPS Karlakoppa with strong foundational literacy, scientific curiosity, physical vitality, and pride in Kannada culture.</p>
+          <p class="font-kannada text-sm text-stone-600 leading-relaxed border-t border-stone-100 pt-3">ಕರ್ಲಕೊಪ್ಪದ ಪ್ರತಿಯೊಬ್ಬ ವಿದ್ಯಾರ್ಥಿಯಲ್ಲೂ ಭಾಷಾ ಪ್ರಭುತ್ವ, ವಿಜ್ಞಾನ ಕುತೂಹಲ, ದೈಹಿಕ ಸದೃಢತೆ ಮತ್ತು ಕನ್ನಡ ಸಂಸ್ಕೃತಿಯ ಅಭಿಮಾನವನ್ನು ಬೆಳೆಸುವುದು.</p>
+        </article>
+        <article class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="rounded-full bg-marigold-50 text-marigold-700 text-xs font-bold px-3 py-1">Mission · ಧ್ಯೇಯ</span>
+            <span class="text-xs font-semibold text-stone-400">02</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-pine-900">Inclusive Classrooms &amp; Community Partnership</h3>
+          <p class="text-sm text-stone-700 leading-relaxed">Deliver joyful activity-based teaching, eco-club stewardship, sports participation, and transparent SMC documentation for families.</p>
+          <p class="font-kannada text-sm text-stone-600 leading-relaxed border-t border-stone-100 pt-3">ಚಟುವಟಿಕೆ ಆಧಾರಿತ ಕಲಿಕೆ, ಪರಿಸರ ಸಂರಕ್ಷಣೆ, ಕ್ರೀಡೆ ಮತ್ತು ಎಸ್‌ಡಿಎಂಸಿ ಸಹಭಾಗಿತ್ವದ ಮೂಲಕ ಗುಣಮಟ್ಟದ ಶಿಕ್ಷಣ ನೀಡುವುದು.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Admin-Only Upload & Apps Script Sync Panel (Hidden until PIN verified) -->
+    <section id="adminUploadSection" class="hidden space-y-6 no-print" aria-label="Admin Upload and Sync">
+      <div class="bg-white rounded-2xl border border-pine-700/30 shadow-sm overflow-hidden">
+        <div class="bg-pine-900 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-marigold-400">Admin Session Active</p>
+            <h2 class="font-display text-lg sm:text-xl font-bold">Upload Event Photos &amp; Videos</h2>
+          </div>
+          <button type="button" onclick="lockAdminSession()" class="touch-target rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold cursor-pointer">Lock Session</button>
+        </div>
+
+        <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <form id="uploadForm" onsubmit="handleUploadSubmit(event)" class="lg:col-span-2 space-y-4">
+            <div id="dropZone" onclick="document.getElementById('mediaFiles').click()"
+                 class="rounded-2xl border-2 border-dashed border-stone-300 hover:border-pine-700 bg-paper/60 p-6 text-center cursor-pointer transition">
+              <input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple class="hidden" onchange="handleFileSelection(this.files)" />
+              <p class="font-display text-base font-bold text-pine-900">Tap to choose photos or videos, or drag &amp; drop</p>
+              <p class="text-xs text-stone-500 mt-1">Photos are compressed client-side (max 1600px, JPEG 0.82). Videos up to 40MB.</p>
+              <div id="selectedFilesPreview" class="mt-3 flex flex-wrap justify-center gap-2 text-xs text-pine-900 font-medium"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="uploadEvent" class="block text-xs font-bold text-stone-700 mb-1">Event / Album</label>
+                <select id="uploadEvent" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+                  <option>School Reopening</option>
+                  <option>80th Independence Day</option>
+                  <option>Sports Day</option>
+                  <option>Kannada Rajyotsava</option>
+                  <option>Cultural Program</option>
+                  <option>Science &amp; Eco Club</option>
+                </select>
+              </div>
+              <div>
+                <label for="uploadClass" class="block text-xs font-bold text-stone-700 mb-1">Class / Section</label>
+                <select id="uploadClass" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+                  <option>All School</option>
+                  <option>Class 1-5</option>
+                  <option>Class 6-8</option>
+                </select>
+              </div>
+              <div>
+                <label for="uploadYear" class="block text-xs font-bold text-stone-700 mb-1">Academic Year</label>
+                <select id="uploadYear" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+                  <option value="2026-27" selected>2026-27</option>
+                  <option value="2025-26">2025-26</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="uploadCaption" class="block text-xs font-bold text-stone-700 mb-1">Caption</label>
+                <input id="uploadCaption" type="text" required placeholder="e.g., Morning assembly &amp; flag hoisting"
+                       class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="uploadDate" class="block text-xs font-bold text-stone-700 mb-1">Event Date</label>
+                <input id="uploadDate" type="date" required class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2.5 text-xs text-stone-700 cursor-pointer">
+              <input id="consentCheck" type="checkbox" required class="mt-0.5 h-4 w-4 rounded border-stone-300 text-pine-700" />
+              <span>Parental / SMC consent confirmed for publishing student photos and videos.</span>
+            </label>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" class="touch-target rounded-xl bg-pine-900 hover:bg-pine-800 text-white px-5 py-2.5 text-sm font-bold cursor-pointer">Submit to Moderation Queue</button>
+              <span id="uploadStatusText" class="text-xs font-medium text-stone-500"></span>
+            </div>
+          </form>
+
+          <div class="bg-paper rounded-2xl border border-stone-200 p-4 sm:p-5 space-y-4">
+            <h3 class="font-display text-base font-bold text-pine-900">Apps Script Sync &amp; PIN</h3>
+            <div>
+              <label for="appsScriptUrl" class="block text-xs font-bold text-stone-700 mb-1">Apps Script Web App URL</label>
+              <input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                     class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+            </div>
+            <button type="button" onclick="saveAppsScriptConfig()" class="touch-target w-full rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-xs font-bold py-2.5 cursor-pointer">Save Sync URL</button>
+
+            <form onsubmit="handleChangePin(event)" class="pt-3 border-t border-stone-200 space-y-2.5">
+              <label for="newAdminPin" class="block text-xs font-bold text-stone-700">Change Staff PIN (4+ digits)</label>
+              <input id="newAdminPin" type="password" inputmode="numeric" minlength="4" placeholder="New PIN"
+                     class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+              <button type="submit" class="touch-target w-full rounded-xl bg-marigold-600 hover:bg-marigold-700 text-white text-xs font-bold py-2.5 cursor-pointer">Update SHA-256 PIN</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All Activities Photo & Video Albums -->
+    <section id="activities" class="scroll-mt-20 space-y-5 no-print" aria-label="All Activities Gallery">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-stone-200 pb-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-marigold-700">Archive</p>
+          <h2 class="fluid-section-title font-display font-bold text-pine-900">All Activities Photo &amp; Video Gallery</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="kenBurnsToggleBtn" type="button" onclick="toggleKenBurns()" aria-pressed="true"
+                  class="touch-target rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-800 text-xs font-semibold px-3.5 py-2 cursor-pointer">Motion: ON</button>
+          <div class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-1" role="group" aria-label="Layout toggle">
+            <button id="viewAlbumsBtn" type="button" onclick="setViewMode('albums')" class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-pine-900 cursor-pointer">Albums</button>
+            <button id="viewGridBtn" type="button" onclick="setViewMode('grid')" class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 cursor-pointer">Grid</button>
+          </div>
+          <span id="galleryCount" class="text-xs font-semibold text-stone-500 px-1">0 approved</span>
+          <button type="button" onclick="resetDemoData()" class="touch-target rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 text-xs font-semibold px-3.5 py-2 cursor-pointer">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <input id="searchInput" type="search" oninput="renderGallery()" placeholder="Search captions or events..."
+               class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pine-700" />
+        <select id="classFilter" onchange="renderGallery()" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+          <option value="all">All Classes</option>
+          <option value="All School">All School</option>
+          <option value="Class 1-5">Class 1-5</option>
+          <option value="Class 6-8">Class 6-8</option>
+        </select>
+        <select id="typeFilter" onchange="renderGallery()" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+          <option value="all">Photos &amp; Videos</option>
+          <option value="image">Photos Only</option>
+          <option value="video">Videos Only</option>
+        </select>
+        <select id="eventFilter" onchange="renderGallery()" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+          <option value="all">All Events</option>
+          <option value="School Reopening">School Reopening</option>
+          <option value="80th Independence Day">80th Independence Day</option>
+          <option value="Sports Day">Sports Day</option>
+          <option value="Kannada Rajyotsava">Kannada Rajyotsava</option>
+          <option value="Cultural Program">Cultural Program</option>
+          <option value="Science & Eco Club">Science &amp; Eco Club</option>
+        </select>
+      </div>
+
+      <div id="albumJumpBar" class="hidden scroll-fade-x flex items-center gap-2 overflow-x-auto px-2 py-1"></div>
+      <div id="galleryAlbums" class="space-y-6"></div>
+      <div id="galleryGrid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+      <div id="emptyGallery" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center">
+        <p class="font-display text-lg font-bold text-stone-800">No approved items match these filters.</p>
+        <p class="text-sm text-stone-500 mt-1">Try another academic year, clear search text, or reset demo items.</p>
+      </div>
+    </section>
+
+    <!-- Contact Details & Location -->
+    <section id="contact" class="scroll-mt-20 space-y-4 no-print" aria-label="Contact Details and Location">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-marigold-700">Reach Us</p>
+          <h2 class="fluid-section-title font-display font-bold text-pine-900">Contact Details &amp; Location</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-stone-500">Office Hours: Mon–Sat, 9:30 AM – 4:30 PM</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 space-y-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-stone-400">Address</p>
+            <p id="schoolAddressText" class="text-sm text-stone-800 font-medium mt-1">Government Higher Primary School, Karlakoppa, Badami Taluk, Bagalkot District, Karnataka 587201</p>
+            <p class="font-kannada text-xs text-stone-600 mt-1">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ, ಬದಾಮಿ ತಾಲೂಕು, ಬಾಗಲಕೋಟೆ ಜಿಲ್ಲೆ</p>
+            <button type="button" onclick="copyAddress()" class="mt-2.5 touch-target rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs font-semibold px-3 py-1.5 cursor-pointer">Copy Address</button>
+          </div>
+          <div class="border-t border-stone-100 pt-3 text-sm text-stone-700 space-y-1">
+            <p><span class="font-semibold text-pine-900">Office Phone:</span> +91 8357 000 000</p>
+            <p><span class="font-semibold text-pine-900">Email:</span> ghps.karlakoppa@example.edu.in</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleInquirySubmit(event)" class="lg:col-span-2 bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 space-y-4">
+          <h3 class="font-display text-lg font-bold text-pine-900">Parent &amp; Community Inquiry</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" required placeholder="Your Name" class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            <input type="tel" required placeholder="Phone or WhatsApp" class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+          </div>
+          <textarea rows="3" required placeholder="Message regarding admissions, events, or SMC..." class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"></textarea>
+          <button type="submit" class="touch-target rounded-xl bg-pine-900 hover:bg-pine-800 text-white px-5 py-2.5 text-sm font-bold cursor-pointer">Send Inquiry</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- A4 Portrait Print-Only MIS Event Log -->
+    <section class="print-only" aria-label="A4 MIS Event Log">
+      <h1 style="font-size:16pt;font-weight:700;margin-bottom:4px;">GHPS Karlakoppa — Approved Media &amp; Event MIS Log</h1>
+      <p id="printMeta" style="font-size:10pt;color:#475569;margin-bottom:10px;"></p>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Event</th><th>Class</th><th>Type</th><th>Caption</th><th>Status</th></tr>
+        </thead>
+        <tbody id="printTableBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white py-6 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+      <p>GHPS Karlakoppa · ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</p>
+      <p>Public Archive · Admin uploads protected by SHA-256 PIN</p>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav aria-label="Mobile quick navigation" class="mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/95 backdrop-blur-md border-t border-stone-200 px-2 pt-1.5 no-print">
+    <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+      <a href="#top" class="touch-target rounded-xl flex flex-col items-center justify-center text-[11px] font-semibold text-stone-700">Home</a>
+      <a href="#vision-mission" class="touch-target rounded-xl flex flex-col items-center justify-center text-[11px] font-semibold text-stone-700">Vision</a>
+      <a href="#activities" class="touch-target rounded-xl flex flex-col items-center justify-center text-[11px] font-semibold text-pine-900 bg-pine-50">Albums</a>
+      <a href="#contact" class="touch-target rounded-xl flex flex-col items-center justify-center text-[11px] font-semibold text-stone-700">Contact</a>
+      <button type="button" onclick="openMobileMoreSheet()" class="relative touch-target rounded-xl flex flex-col items-center justify-center text-[11px] font-bold text-pine-900 cursor-pointer">
+        Staff/A4
+        <span id="bottomNavPendingDot" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-marigold-600"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Quick-Actions Bottom Sheet -->
+  <div id="mobileMoreSheet" class="mobile-sheet-backdrop fixed inset-0 z-50 hidden bg-stone-950/65 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+    <div class="mobile-sheet-panel w-full max-w-md rounded-2xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
+      <div class="bg-pine-900 text-white px-5 py-4 flex items-center justify-between">
+        <h2 class="font-display text-base font-bold">School &amp; Staff Actions</h2>
+        <button type="button" onclick="closeMobileMoreSheet()" class="touch-target rounded-xl bg-white/10 px-3 text-xs font-semibold cursor-pointer">Close</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label for="mobileYearSelect" class="block text-xs font-bold text-stone-700 mb-1">Academic Year</label>
+          <select id="mobileYearSelect" onchange="syncYearSelectors(this.value)" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold">
+            <option value="2026-27" selected>AY 2026-27</option>
+            <option value="2025-26">AY 2025-26</option>
+          </select>
+        </div>
+        <button type="button" onclick="closeMobileMoreSheet(); window.print();" class="touch-target w-full rounded-xl border border-stone-300 bg-stone-50 text-stone-900 text-sm font-semibold px-4 py-2.5 text-left cursor-pointer">Print A4 Portrait MIS Log</button>
+        <button id="mobileModerationBtn" type="button" onclick="closeMobileMoreSheet(); openModerationModal();" class="hidden touch-target w-full rounded-xl bg-marigold-50 text-amber-950 border border-amber-300 text-sm font-bold px-4 py-2.5 items-center justify-between cursor-pointer">
+          <span>Open Moderation Queue</span>
+          <span id="mobilePendingBadge" class="rounded-full bg-marigold-700 text-white text-xs font-bold px-2 py-0.5">0</span>
+        </button>
+        <button id="mobileAuthBtn" type="button" onclick="closeMobileMoreSheet(); handleHeaderAuthClick();" class="touch-target w-full rounded-xl bg-pine-900 text-white text-sm font-bold px-4 py-2.5 cursor-pointer">Staff PIN Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Login Modal -->
+  <div id="adminLoginModal" class="mobile-sheet-backdrop fixed inset-0 z-50 hidden bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+    <div class="mobile-sheet-panel w-full max-w-md rounded-2xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
+      <div class="bg-pine-900 text-white px-5 py-4 flex items-center justify-between">
+        <h2 class="font-display text-base font-bold">Staff PIN Verification</h2>
+        <button type="button" onclick="closeAdminLoginModal()" class="touch-target rounded-xl bg-white/10 px-3 text-xs font-semibold cursor-pointer">Close</button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="p-5 space-y-4">
+        <p class="text-xs text-stone-600">Enter the SHA-256 protected staff PIN to unlock uploads and moderation. Default demo PIN: <strong class="text-pine-900">1234</strong>.</p>
+        <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Enter PIN"
+               class="touch-target w-full rounded-xl border border-stone-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pine-700" />
+        <p id="adminLoginError" class="hidden text-xs font-semibold text-red-600">Incorrect PIN. Try again.</p>
+        <button type="submit" class="touch-target w-full rounded-xl bg-pine-900 hover:bg-pine-800 text-white text-sm font-bold py-2.5 cursor-pointer">Unlock Admin Portal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Moderation Modal -->
+  <div id="moderationModal" class="mobile-sheet-backdrop fixed inset-0 z-50 hidden bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+    <div class="mobile-sheet-panel w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
+      <div class="bg-pine-900 text-white px-5 py-4 flex items-center justify-between">
+        <h2 class="font-display text-base font-bold">Moderation Queue</h2>
+        <button type="button" onclick="closeModerationModal()" class="touch-target rounded-xl bg-white/10 px-3 text-xs font-semibold cursor-pointer">Close</button>
+      </div>
+      <div id="moderationList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox & Slideshow Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-stone-950/95 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 no-print" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-5xl max-h-[95dvh] flex flex-col rounded-2xl bg-stone-900 border border-stone-700 shadow-2xl overflow-hidden text-white">
+      <div class="px-3.5 sm:px-5 py-3 border-b border-stone-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="lightboxCounter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pine-700">1 / 1</span>
+            <span id="lightboxEvent" class="text-xs font-semibold text-marigold-400 truncate"></span>
+          </div>
+          <h2 id="lightboxTitle" class="font-display text-sm sm:text-base font-bold truncate mt-0.5">Preview</h2>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="slideshowToggleBtn" type="button" onclick="toggleSlideshow()" class="touch-target rounded-xl bg-pine-700 hover:bg-pine-800 px-3 py-2 text-xs font-semibold cursor-pointer">Slideshow: OFF</button>
+          <button type="button" onclick="copyLightboxLink()" class="touch-target rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 px-3 py-2 text-xs font-semibold cursor-pointer">Copy</button>
+          <a id="lightboxDownload" href="#" download="ghps-karlakoppa-media" class="touch-target inline-flex items-center rounded-xl bg-marigold-400 text-stone-950 px-3 py-2 text-xs font-bold">Save</a>
+          <button type="button" onclick="closeLightbox()" class="touch-target rounded-xl bg-stone-800 hover:bg-red-600 px-3 py-2 text-xs font-semibold cursor-pointer">Close</button>
+        </div>
+      </div>
+      <div id="lightboxSwipeZone" class="relative flex-1 min-h-[260px] sm:min-h-[400px] bg-stone-950 flex items-center justify-center p-3 sm:p-5 overflow-hidden touch-pan-y">
+        <button type="button" onclick="stepLightbox(-1)" aria-label="Previous media" class="absolute left-2 sm:left-4 z-10 touch-target w-11 h-11 rounded-full bg-stone-900/90 hover:bg-pine-700 border border-stone-700 text-white text-xl font-bold flex items-center justify-center cursor-pointer">&lsaquo;</button>
+        <div id="lightboxStage" class="w-full h-full flex items-center justify-center"></div>
+        <button type="button" onclick="stepLightbox(1)" aria-label="Next media" class="absolute right-2 sm:right-4 z-10 touch-target w-11 h-11 rounded-full bg-stone-900/90 hover:bg-pine-700 border border-stone-700 text-white text-xl font-bold flex items-center justify-center cursor-pointer">&rsaquo;</button>
+      </div>
+      <div id="lightboxMeta" class="px-3.5 sm:px-5 py-3 bg-stone-900 border-t border-stone-800 text-xs text-stone-300 flex flex-wrap items-center justify-between gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBanner" class="hidden fixed bottom-20 md:bottom-5 right-4 left-4 sm:left-auto z-50 max-w-sm rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg border no-print" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      MEDIA: 'ghps_karlakoppa_media_v3',
+      PIN_HASH: 'ghps_karlakoppa_pin_hash_v1',
+      SCRIPT_URL: 'ghps_karlakoppa_apps_script_url_v1'
+    };
+    const DEFAULT_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'; // SHA-256 of "1234"
+
+    function makeArtworkDataUrl(title, subtitle, bg1, bg2, accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="1200" height="750" fill="url(#g)"/>
+        <circle cx="980" cy="150" r="220" fill="${accent}" opacity="0.22"/>
+        <circle cx="210" cy="640" r="260" fill="#ffffff" opacity="0.08"/>
+        <rect x="72" y="72" width="1056" height="606" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3"/>
+        <text x="120" y="210" fill="${accent}" font-family="Inter,sans-serif" font-size="28" font-weight="700" letter-spacing="4">GHPS KARLAKOPPA · BADAMI</text>
+        <text x="120" y="340" fill="#ffffff" font-family="Inter,sans-serif" font-size="64" font-weight="800">${title}</text>
+        <text x="120" y="420" fill="#e2e8f0" font-family="Inter,sans-serif" font-size="32">${subtitle}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const HERO_SLIDES = [
+      { title: 'ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ', tag: 'AY 2026-27 · Main Building', caption: 'Clean classrooms, shaded courtyard, and Kannada-medium learning in Badami Taluk.', src: makeArtworkDataUrl('GHPS Karlakoppa', 'Main Campus & Assembly Courtyard', '#1b4332', '#2d6a4f', '#fbbf24') },
+      { title: 'Morning Prayer & Eco Garden', tag: 'Campus Life', caption: 'Students tending native saplings and preparing for daily assembly.', src: makeArtworkDataUrl('Eco Garden & Prayer', 'Classes 1–8 · Badami Taluk', '#14532d', '#3f6212', '#fde68a') },
+      { title: 'Community & SMC Partnership', tag: 'Bagalkot District', caption: 'Transparent attendance, nutrition, and cultural celebrations with parents.', src: makeArtworkDataUrl('SMC & Community', 'Transparent Public Education', '#78350f', '#b45309', '#fef3c7') }
+    ];
+
+    const DEMO_MEDIA = [
+      { id: 'm1', year: '2026-27', event: 'School Reopening', classGroup: 'All School', type: 'image', date: '2026-06-01', caption: 'Welcome arch, textbooks distribution, and first-day assembly.', status: 'Approved', src: makeArtworkDataUrl('School Reopening', 'Welcome Kit & Assembly', '#1b4332', '#40916c', '#fbbf24') },
+      { id: 'm2', year: '2026-27', event: '80th Independence Day', classGroup: 'All School', type: 'image', date: '2026-08-15', caption: 'Flag hoisting, march past, and patriotic songs by students.', status: 'Approved', src: makeArtworkDataUrl('Independence Day', 'Flag Hoisting & Parade', '#1e3a8a', '#1b4332', '#fbbf24') },
+      { id: 'm3', year: '2026-27', event: 'Sports Day', classGroup: 'Class 6-8', type: 'video', date: '2026-10-12', caption: 'Relay highlights & kabaddi finals (offline canvas reel).', status: 'Approved', src: '', poster: makeArtworkDataUrl('Sports Day Reel', 'Relay & Kabaddi Highlights', '#9a3412', '#d97706', '#fef08a') },
+      { id: 'm4', year: '2026-27', event: 'Kannada Rajyotsava', classGroup: 'Class 1-5', type: 'image', date: '2026-11-01', caption: 'Bhuveneshwari tableau and folk dance performances.', status: 'Approved', src: makeArtworkDataUrl('Kannada Rajyotsava', 'Folk Dance & Tableau', '#991b1b', '#d97706', '#fde047') },
+      { id: 'm5', year: '2026-27', event: 'Science & Eco Club', classGroup: 'Class 6-8', type: 'image', date: '2026-11-24', caption: 'Rainwater harvesting model and herbal garden tour.', status: 'Approved', src: makeArtworkDataUrl('Science & Eco Club', 'Models & Herbal Garden', '#065f46', '#0f766e', '#a7f3d0') },
+      { id: 'm6', year: '2026-27', event: 'Cultural Program', classGroup: 'Class 1-5', type: 'video', date: '2026-12-05', caption: 'Annual day choir & storytelling showcase.', status: 'Pending', src: '', poster: makeArtworkDataUrl('Cultural Showcase', 'Pending Moderation Review', '#4c1d95', '#7c3aed', '#ddd6fe') }
+    ];
+
+    let mediaItems = [];
+    let isAdminUnlocked = false;
+    let viewMode = 'albums';
+    let kenBurnsEnabled = true;
+    let heroIndex = 0;
+    let heroPlaying = true;
+    let heroTimer = null;
+    let lightboxItems = [];
+    let lightboxIndex = 0;
+    let slideshowTimer = null;
+    let canvasVideoFrame = null;
+    let selectedUploadFiles = [];
+    const collapsedAlbums = new Set();
+
+    function showToast(msg, tone = 'info') {
+      const el = document.getElementById('toastBanner');
+      el.className = 'fixed bottom-20 md:bottom-5 right-4 left-4 sm:left-auto z-50 max-w-sm rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg border no-print ' + (
+        tone === 'error' ? 'bg-red-50 text-red-900 border-red-300' :
+        tone === 'success' ? 'bg-pine-50 text-pine-900 border-pine-300' :
+        'bg-white text-stone-900 border-stone-300'
+      );
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function loadMedia() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.MEDIA);
+        mediaItems = raw ? JSON.parse(raw) : structuredClone(DEMO_MEDIA);
+      } catch {
+        mediaItems = structuredClone(DEMO_MEDIA);
+      }
+    }
+
+    function saveMedia() {
+      try { localStorage.setItem(STORAGE_KEYS.MEDIA, JSON.stringify(mediaItems)); } catch {}
+    }
+
+    function resetDemoData() {
+      mediaItems = structuredClone(DEMO_MEDIA);
+      saveMedia();
+      renderGallery();
+      renderPrintLog();
+      updatePendingBadge();
+      showToast('Demo archive restored.', 'success');
+    }
+
+    // Hero Showcase
+    function renderHero() {
+      const stage = document.getElementById('heroStage');
+      const ind = document.getElementById('heroIndicators');
+      stage.innerHTML = HERO_SLIDES.map((s, i) => `
+        <img src="${s.src}" alt="${s.title}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === heroIndex ? 'opacity-100' : 'opacity-0'} ${kenBurnsEnabled && i === heroIndex ? 'ken-burns-active' : ''}" />
+      `).join('');
+      const slide = HERO_SLIDES[heroIndex];
+      document.getElementById('heroSlideTitle').textContent = slide.title;
+      document.getElementById('heroSlideTag').textContent = slide.tag;
+      document.getElementById('heroSlideCaption').textContent = slide.caption;
+      ind.innerHTML = HERO_SLIDES.map((_, i) => `
+        <button type="button" onclick="goHeroSlide(${i})" aria-label="Slide ${i + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${i === heroIndex ? 'w-7 bg-marigold-400' : 'w-2.5 bg-white/50'}"></button>
+      `).join('');
+    }
+
+    function goHeroSlide(i) {
+      heroIndex = (i + HERO_SLIDES.length) % HERO_SLIDES.length;
+      renderHero();
+    }
+    function stepHeroSlide(d) { goHeroSlide(heroIndex + d); }
+    function toggleHeroPlayback() {
+      heroPlaying = !heroPlaying;
+      document.getElementById('heroPlayPauseBtn').textContent = heroPlaying ? 'Pause' : 'Play';
+      restartHeroTimer();
+    }
+    function restartHeroTimer() {
+      clearInterval(heroTimer);
+      if (heroPlaying) heroTimer = setInterval(() => stepHeroSlide(1), 6500);
+    }
+
+    // Year & Mobile Sync
+    function syncYearSelectors(year) {
+      document.getElementById('academicYearSelect').value = year;
+      document.getElementById('mobileYearSelect').value = year;
+      renderGallery();
+      renderPrintLog();
+    }
+
+    function openMobileMoreSheet() {
+      syncMobileAuthSheet();
+      document.getElementById('mobileMoreSheet').classList.remove('hidden');
+    }
+    function closeMobileMoreSheet() { document.getElementById('mobileMoreSheet').classList.add('hidden'); }
+
+    function syncMobileAuthSheet() {
+      const pending = mediaItems.filter((i) => i.status === 'Pending').length;
+      document.getElementById('mobilePendingDot').classList.toggle('hidden', !(isAdminUnlocked && pending > 0));
+      document.getElementById('bottomNavPendingDot').classList.toggle('hidden', !(isAdminUnlocked && pending > 0));
+      document.getElementById('mobilePendingBadge').textContent = String(pending);
+      const modBtn = document.getElementById('mobileModerationBtn');
+      modBtn.classList.toggle('hidden', !isAdminUnlocked);
+      modBtn.classList.toggle('flex', isAdminUnlocked);
+      document.getElementById('mobileAuthBtn').textContent = isAdminUnlocked ? 'Lock Admin Session' : 'Staff PIN Login';
+    }
+
+    // Admin Auth
+    function handleHeaderAuthClick() {
+      if (isAdminUnlocked) lockAdminSession();
+      else {
+        document.getElementById('adminLoginError').classList.add('hidden');
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminLoginModal').classList.remove('hidden');
+        document.getElementById('adminPinInput').focus();
+      }
+    }
+    function closeAdminLoginModal() { document.getElementById('adminLoginModal').classList.add('hidden'); }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const storedHash = localStorage.getItem(STORAGE_KEYS.PIN_HASH) || DEFAULT_PIN_HASH;
+      if ((await sha256Hex(pin)) === storedHash) {
+        isAdminUnlocked = true;
+        closeAdminLoginModal();
+        syncAuthUI();
+        showToast('Admin session unlocked.', 'success');
+      } else {
+        document.getElementById('adminLoginError').classList.remove('hidden');
+      }
+    }
+
+    function lockAdminSession() {
+      isAdminUnlocked = false;
+      closeModerationModal();
+      syncAuthUI();
+      showToast('Admin session locked.');
+    }
+
+    function syncAuthUI() {
+      const authBtn = document.getElementById('headerAuthBtn');
+      const modBtn = document.getElementById('moderationBtn');
+      const uploadSec = document.getElementById('adminUploadSection');
+      if (isAdminUnlocked) {
+        authBtn.textContent = 'Lock Admin';
+        authBtn.className = 'touch-target rounded-lg bg-marigold-400 hover:bg-amber-300 text-stone-950 px-3.5 py-1.5 text-sm font-bold cursor-pointer';
+        modBtn.classList.remove('hidden');
+        modBtn.classList.add('inline-flex');
+        uploadSec.classList.remove('hidden');
+      } else {
+        authBtn.textContent = 'Staff Login';
+        authBtn.className = 'touch-target rounded-lg bg-pine-900 hover:bg-pine-800 text-white px-3.5 py-1.5 text-sm font-semibold cursor-pointer';
+        modBtn.classList.add('hidden');
+        modBtn.classList.remove('inline-flex');
+        uploadSec.classList.add('hidden');
+      }
+      updatePendingBadge();
+    }
+
+    function updatePendingBadge() {
+      const c = mediaItems.filter((i) => i.status === 'Pending').length;
+      document.getElementById('pendingBadge').textContent = String(c);
+      syncMobileAuthSheet();
+    }
+
+    async function handleChangePin(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const pin = document.getElementById('newAdminPin').value.trim();
+      if (pin.length < 4) return showToast('PIN must be at least 4 digits.', 'error');
+      localStorage.setItem(STORAGE_KEYS.PIN_HASH, await sha256Hex(pin));
+      document.getElementById('newAdminPin').value = '';
+      showToast('SHA-256 staff PIN updated.', 'success');
+    }
+
+    function saveAppsScriptConfig() {
+      const url = document.getElementById('appsScriptUrl').value.trim();
+      localStorage.setItem(STORAGE_KEYS.SCRIPT_URL, url);
+      showToast('Apps Script sync URL saved.', 'success');
+    }
+
+    // Upload + Client-side Compression
+    function handleFileSelection(files) {
+      selectedUploadFiles = Array.from(files || []);
+      const box = document.getElementById('selectedFilesPreview');
+      box.innerHTML = selectedUploadFiles.map((f) => `<span class="rounded-full bg-pine-50 border border-pine-700/20 px-3 py-1">${f.name}</span>`).join('');
+    }
+
+    function compressImageFile(file, maxDim = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleUploadSubmit(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return showToast('Unlock admin PIN first.', 'error');
+      if (!selectedUploadFiles.length) return showToast('Select at least one photo or video.', 'error');
+
+      const eventName = document.getElementById('uploadEvent').value;
+      const classGroup = document.getElementById('uploadClass').value;
+      const year = document.getElementById('uploadYear').value;
+      const caption = document.getElementById('uploadCaption').value.trim();
+      const date = document.getElementById('uploadDate').value;
+      const statusEl = document.getElementById('uploadStatusText');
+      statusEl.textContent = 'Compressing & queuing...';
+
+      for (const file of selectedUploadFiles) {
+        const isVideo = file.type.startsWith('video/');
+        let src = '';
+        let poster = '';
+        if (isVideo) {
+          src = URL.createObjectURL(file);
+          poster = makeArtworkDataUrl(eventName, file.name, '#1b4332', '#0f172a', '#fbbf24');
+        } else {
+          src = await compressImageFile(file);
+        }
+        const item = {
+          id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          year, event: eventName, classGroup, type: isVideo ? 'video' : 'image',
+          date, caption, status: 'Pending', src, poster
+        };
+        mediaItems.unshift(item);
+
+        const scriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
+        if (scriptUrl) {
+          try {
+            await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'upload', item }) });
+          } catch {}
+        }
+      }
+
+      saveMedia();
+      updatePendingBadge();
+      renderPrintLog();
+      e.target.reset();
+      document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
+      selectedUploadFiles = [];
+      document.getElementById('selectedFilesPreview').innerHTML = '';
+      statusEl.textContent = '';
+      showToast('Uploaded to Moderation Queue.', 'success');
+    }
+
+    // Moderation Queue
+    function openModerationModal() {
+      if (!isAdminUnlocked) return;
+      renderModerationList();
+      document.getElementById('moderationModal').classList.remove('hidden');
+    }
+    function closeModerationModal() { document.getElementById('moderationModal').classList.add('hidden'); }
+
+    function renderModerationList() {
+      const box = document.getElementById('moderationList');
+      const rows = mediaItems.filter((i) => i.status === 'Pending');
+      if (!rows.length) {
+        box.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">No pending uploads.</p>';
+        return;
+      }
+      box.innerHTML = rows.map((item) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200 bg-paper">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-marigold-700">${item.event} · ${item.classGroup} · ${item.date}</p>
+            <p class="text-sm font-semibold text-stone-900 truncate">${item.caption}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="moderateItem('${item.id}','Approved')" class="touch-target rounded-lg bg-pine-900 text-white text-xs font-bold px-3.5 cursor-pointer">Approve</button>
+            <button type="button" onclick="moderateItem('${item.id}','Rejected')" class="touch-target rounded-lg bg-red-600 text-white text-xs font-bold px-3.5 cursor-pointer">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function moderateItem(id, status) {
+      const item = mediaItems.find((i) => i.id === id);
+      if (!item) return;
+      item.status = status;
+      saveMedia();
+      updatePendingBadge();
+      renderModerationList();
+      renderGallery();
+      renderPrintLog();
+      showToast(`Item marked ${status}.`, 'success');
+    }
+
+    // Gallery & Albums
+    function toggleKenBurns() {
+      kenBurnsEnabled = !kenBurnsEnabled;
+      document.getElementById('kenBurnsToggleBtn').textContent = `Motion: ${kenBurnsEnabled ? 'ON' : 'OFF'}`;
+      renderHero();
+      renderGallery();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById('viewAlbumsBtn').className = 'min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ' + (mode === 'albums' ? 'bg-white text-pine-900' : 'text-stone-600');
+      document.getElementById('viewGridBtn').className = 'min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ' + (mode === 'grid' ? 'bg-white text-pine-900' : 'text-stone-600');
+      renderGallery();
+    }
+
+    function getFilteredApprovedItems() {
+      const year = document.getElementById('academicYearSelect').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cls = document.getElementById('classFilter').value;
+      const type = document.getElementById('typeFilter').value;
+      const ev = document.getElementById('eventFilter').value;
+      return mediaItems.filter((i) => {
+        if (i.status !== 'Approved') return false;
+        if (i.year !== year) return false;
+        if (cls !== 'all' && i.classGroup !== cls) return false;
+        if (type !== 'all' && i.type !== type) return false;
+        if (ev !== 'all' && i.event !== ev) return false;
+        if (q && !(i.caption + ' ' + i.event + ' ' + i.classGroup).toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function cardMarkup(item, index, list) {
+      const thumb = item.type === 'video' ? (item.poster || makeArtworkDataUrl(item.event, 'Video', '#1b4332', '#0f172a', '#fbbf24')) : item.src;
+      const motionCls = kenBurnsEnabled ? 'ken-burns-active' : '';
+      return `
+        <article onclick="openLightboxById('${item.id}')" style="--stagger:${Math.min(index * 45, 320)}ms"
+                 class="card-enter media-card group bg-white rounded-2xl border border-stone-200/90 overflow-hidden cursor-pointer flex flex-col">
+          <div class="relative aspect-[16/10] bg-stone-900 overflow-hidden">
+            <img src="${thumb}" alt="${item.caption}" class="w-full h-full object-cover ${motionCls}" />
+            ${item.type === 'video' ? '<span class="absolute bottom-2.5 right-2.5 rounded-full bg-stone-950/85 text-marigold-400 text-[11px] font-bold px-2.5 py-1">▶ Video</span>' : ''}
+          </div>
+          <div class="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
+            <p class="text-sm font-semibold text-stone-900 line-clamp-2">${item.caption}</p>
+            <div class="flex items-center justify-between text-[11px] text-stone-500 pt-1">
+              <span>${item.classGroup}</span>
+              <span>${item.date}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGallery() {
+      const items = getFilteredApprovedItems();
+      lightboxItems = items;
+      document.getElementById('galleryCount').textContent = `${items.length} approved`;
+      const empty = document.getElementById('emptyGallery');
+      const albumsEl = document.getElementById('galleryAlbums');
+      const gridEl = document.getElementById('galleryGrid');
+      const jumpBar = document.getElementById('albumJumpBar');
+
+      if (!items.length) {
+        empty.classList.remove('hidden');
+        albumsEl.innerHTML = '';
+        gridEl.classList.add('hidden');
+        jumpBar.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      if (viewMode === 'grid') {
+        albumsEl.innerHTML = '';
+        jumpBar.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+        gridEl.classList.add('grid');
+        gridEl.innerHTML = items.map((it, i) => cardMarkup(it, i, items)).join('');
+        return;
+      }
+
+      gridEl.classList.add('hidden');
+      gridEl.classList.remove('grid');
+      const groups = new Map();
+      items.forEach((it) => {
+        if (!groups.has(it.event)) groups.set(it.event, []);
+        groups.get(it.event).push(it);
+      });
+
+      const names = Array.from(groups.keys());
+      jumpBar.classList.remove('hidden');
+      jumpBar.innerHTML = names.map((n, idx) => `<a href="#album-${idx}" class="touch-target inline-flex items-center rounded-full bg-white border border-stone-300 px-3.5 text-xs font-semibold text-pine-900 whitespace-nowrap">${n} (${groups.get(n).length})</a>`).join('');
+
+      albumsEl.innerHTML = names.map((eventName, idx) => {
+        const list = groups.get(eventName);
+        const collapsed = collapsedAlbums.has(eventName);
+        return `
+          <div id="album-${idx}" class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden">
+            <button type="button" onclick="toggleAlbum('${eventName.replace(/'/g, "\\'")}')" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-50 cursor-pointer">
+              <div>
+                <h3 class="font-display text-base sm:text-lg font-bold text-pine-900">${eventName}</h3>
+                <p class="text-xs text-stone-500">${list.length} item${list.length > 1 ? 's' : ''}</p>
+              </div>
+              <span class="text-xs font-bold text-pine-700">${collapsed ? 'Expand +' : 'Collapse −'}</span>
+            </button>
+            <div class="album-collapse ${collapsed ? 'is-collapsed' : ''}">
+              <div class="album-collapse-inner">
+                <div class="p-4 sm:p-5 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  ${list.map((it, i) => cardMarkup(it, i, list)).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAlbum(name) {
+      if (collapsedAlbums.has(name)) collapsedAlbums.delete(name);
+      else collapsedAlbums.add(name);
+      renderGallery();
+    }
+
+    // Lightbox & Offline Canvas Video Fallback
+    function openLightboxById(id) {
+      const idx = lightboxItems.findIndex((i) => i.id === id);
+      if (idx === -1) return;
+      lightboxIndex = idx;
+      renderLightbox();
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      stopSlideshow();
+      stopCanvasVideo();
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function stepLightbox(d) {
+      if (!lightboxItems.length) return;
+      lightboxIndex = (lightboxIndex + d + lightboxItems.length) % lightboxItems.length;
+      renderLightbox();
+    }
+
+    function stopCanvasVideo() {
+      if (canvasVideoFrame) cancelAnimationFrame(canvasVideoFrame);
+      canvasVideoFrame = null;
+    }
+
+    function renderLightbox() {
+      stopCanvasVideo();
+      const item = lightboxItems[lightboxIndex];
+      if (!item) return;
+      document.getElementById('lightboxCounter').textContent = `${lightboxIndex + 1} / ${lightboxItems.length}`;
+      document.getElementById('lightboxEvent').textContent = item.event;
+      document.getElementById('lightboxTitle').textContent = item.caption;
+      document.getElementById('lightboxMeta').innerHTML = `<span>${item.classGroup} · ${item.date}</span><span>Academic Year ${item.year}</span>`;
+
+      const stage = document.getElementById('lightboxStage');
+      const dl = document.getElementById('lightboxDownload');
+
+      if (item.type === 'video' && item.src) {
+        dl.href = item.src;
+        stage.innerHTML = `<video src="${item.src}" controls autoplay playsinline class="lightbox-fade max-h-[65dvh] max-w-full rounded-xl bg-black"></video>`;
+      } else if (item.type === 'video') {
+        dl.removeAttribute('href');
+        stage.innerHTML = `<canvas id="offlineVideoCanvas" width="960" height="540" class="lightbox-fade max-h-[65dvh] max-w-full rounded-xl border border-stone-700"></canvas>`;
+        const canvas = document.getElementById('offlineVideoCanvas');
+        const ctx = canvas.getContext('2d');
+        const start = performance.now();
+        const draw = (now) => {
+          const t = (now - start) / 1000;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const x = 140 + Math.sin(t * 1.4) * 90;
+          ctx.fillStyle = '#1b4332';
+          ctx.fillRect(60, 60, 840, 420);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(x, 270 + Math.cos(t * 2) * 30, 46, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 30px Inter, sans-serif';
+          ctx.fillText('GHPS Karlakoppa · Offline Sample Reel', 110, 140);
+          ctx.font = '22px Inter, sans-serif';
+          ctx.fillText(item.caption, 110, 430);
+          canvasVideoFrame = requestAnimationFrame(draw);
+        };
+        canvasVideoFrame = requestAnimationFrame(draw);
+      } else {
+        dl.href = item.src;
+        stage.innerHTML = `<img src="${item.src}" alt="${item.caption}" class="lightbox-fade max-h-[65dvh] max-w-full object-contain rounded-xl ${kenBurnsEnabled ? 'ken-burns-active' : ''}" />`;
+      }
+    }
+
+    function toggleSlideshow() {
+      if (slideshowTimer) stopSlideshow();
+      else {
+        slideshowTimer = setInterval(() => stepLightbox(1), 4000);
+        document.getElementById('slideshowToggleBtn').textContent = 'Slideshow: ON';
+      }
+    }
+    function stopSlideshow() {
+      clearInterval(slideshowTimer);
+      slideshowTimer = null;
+      document.getElementById('slideshowToggleBtn').textContent = 'Slideshow: OFF';
+    }
+
+    function copyLightboxLink() {
+      const item = lightboxItems[lightboxIndex];
+      if (!item) return;
+      const ta = document.createElement('textarea');
+      ta.value = `${location.href.split('#')[0]}#activities (${item.event}: ${item.caption})`;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Share note copied.', 'success');
+    }
+
+    function copyAddress() {
+      const ta = document.createElement('textarea');
+      ta.value = document.getElementById('schoolAddressText').textContent.trim();
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('School address copied.', 'success');
+    }
+
+    function handleInquirySubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Inquiry noted for GHPS Karlakoppa office.', 'success');
+    }
+
+    function renderPrintLog() {
+      const year = document.getElementById('academicYearSelect').value;
+      const rows = mediaItems.filter((i) => i.year === year);
+      document.getElementById('printMeta').textContent = `Academic Year: ${year} · Total Records: ${rows.length} · Generated: ${new Date().toLocaleDateString()}`;
+      document.getElementById('printTableBody').innerHTML = rows.map((r) => `
+        <tr><td>${r.date}</td><td>${r.event}</td><td>${r.classGroup}</td><td>${r.type}</td><td>${r.caption}</td><td>${r.status}</td></tr>
+      `).join('');
+    }
+
+    // Swipe gestures in lightbox
+    (function bindSwipe() {
+      const zone = document.getElementById('lightboxSwipeZone');
+      let sx = 0, sy = 0, active = false;
+      zone.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; active = true; }
+      }, { passive: true });
+      zone.addEventListener('touchend', (e) => {
+        if (!active || !e.changedTouches.length) return;
+        active = false;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) stepLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightboxModal').classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') stepLightbox(-1);
+        else if (e.key === 'ArrowRight') stepLightbox(1);
+      } else if (e.key === 'Escape') {
+        closeAdminLoginModal();
+        closeModerationModal();
+        closeMobileMoreSheet();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadMedia();
+      document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('appsScriptUrl').value = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
+      syncAuthUI();
+      renderHero();
+      restartHeroTimer();
+      renderGallery();
+      renderPrintLog();
+    });
+  </script>
+</body>
+</html>
