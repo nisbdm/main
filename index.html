@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>GHPS Karlakoppa — ಸ.ಹಿ.ಪ್ರಾ.ಶಾಲೆ ಕರ್ಲಕೊಪ್ಪ</title>
+  <title>GHPS Karlakoppa — ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,77 +13,147 @@
       --ease-astra: cubic-bezier(0.22, 1, 0.36, 1);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --hero-interval: 4500ms;
-      --header-offset: 84px;
+      --header-offset: 96px;
+      --hero-anim-duration: 6800ms;
     }
 
-    html {
-      scroll-padding-top: calc(var(--header-offset) + 12px);
-    }
-
-    /* Never use overflow: hidden/auto on html/body so position: fixed works reliably */
     html, body {
-      max-width: 100%;
       overflow-x: clip;
-      background-color: #f8fafc;
-      color: #0f172a;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      max-width: 100%;
+      font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
 
-    .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    section[id], div[id="top"] {
+      scroll-margin-top: calc(var(--header-offset) + 16px);
     }
 
     .font-kannada {
       font-family: 'Noto Sans Kannada', 'Inter', sans-serif;
     }
 
-    section[id] {
-      scroll-margin-top: calc(var(--header-offset) + 14px);
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
 
-    /* Guaranteed top pinning in top-level windows and sandboxed iframes */
+    /* Sandbox/iframe-safe fixed header */
     .fixed-school-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      width: 100%;
       z-index: 2147483647;
+      will-change: transform;
       backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
     }
 
     .school-title-kannada {
-      font-size: clamp(1.22rem, 4.2vw, 2.15rem);
-      line-height: 2.15;
+      font-size: clamp(1.15rem, 3.1vw, 1.9rem);
+      line-height: 1.18;
+      word-break: break-word;
     }
 
     .school-title-english {
-      font-size: clamp(0.88rem, 2.3vw, 1.22rem);
+      font-size: clamp(0.85rem, 1.6vw, 1.08rem);
       line-height: 1.15;
     }
 
-    /* Ken Burns Hero Motion */
-    @keyframes kenBurnsZoom {
+    /* Cinema Drift GPU-composited autoplay animation (locked) */
+    @keyframes heroCinemaDrift {
       0% {
-        transform: scale(1) translate3d(0, 0, 0);
+        transform: scale(1.02) translate3d(-1.8%, -0.8%, 0);
+      }
+      50% {
+        transform: scale(1.08) translate3d(0.9%, -1.4%, 0);
       }
       100% {
-        transform: scale(1.09) translate3d(-1.2%, -1%, 0);
+        transform: scale(1.13) translate3d(1.8%, 0.7%, 0);
       }
     }
 
-    .hero-slide-active .hero-ken-burns {
-      animation: kenBurnsZoom 6.5s var(--ease-astra) forwards;
+    .hero-slide-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 850ms var(--ease-astra);
+      backface-visibility: hidden;
     }
 
-    /* Safe area for mobile bottom navigation */
+    .hero-slide-layer.hero-slide-prev {
+      opacity: 0.25;
+      z-index: 5;
+    }
+
+    .hero-slide-layer.hero-slide-active {
+      opacity: 1;
+      z-index: 10;
+    }
+
+    .hero-motion-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: translate3d(0, 0, 0) scale(1.02);
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .hero-slide-active .hero-motion-media {
+      animation: heroCinemaDrift var(--hero-anim-duration) var(--ease-astra) infinite alternate;
+    }
+
+    /* Hide any overlay dots, style dropdowns, or slide counters */
+    #heroDots,
+    #heroStyleSelect,
+    #heroCounter,
+    .hero-overlay-controls {
+      display: none !important;
+    }
+
     .pb-safe {
       padding-bottom: calc(0.75rem + var(--safe-bottom));
     }
 
-    /* A4 Portrait MIS Print Rules */
+    /* Below-frame 15-dot showcase pagination (outside the image overlay) */
+    .hero-below-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .hero-page-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      min-width: 0.55rem;
+      padding: 0;
+      border: 0;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: width 260ms var(--ease-astra), background-color 260ms var(--ease-astra), transform 200ms var(--ease-astra);
+    }
+
+    .hero-page-dot:hover {
+      background: #64748b;
+      transform: scale(1.15);
+    }
+
+    .hero-page-dot[aria-selected="true"] {
+      width: 1.5rem;
+      background: #0f172a;
+    }
+
     @media print {
       .no-print {
         display: none !important;
@@ -92,6 +162,9 @@
         padding-top: 0 !important;
         background: #ffffff !important;
         color: #000000 !important;
+      }
+      #headerSpacer {
+        display: none !important;
       }
       #misPrintSheet {
         display: block !important;
@@ -109,15 +182,16 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-  <!-- Fixed Bilingual Top Header (No logo/emblem, no academic year dropdown) -->
+  <div id="top"></div>
+
+  <!-- Fixed Bilingual Top Header (No logo, no academic year dropdown) -->
   <header id="siteHeader" class="fixed-school-header bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 min-h-[4.85rem] py-2 flex items-center justify-between gap-3">
-      <a href="#top" class="flex flex-col justify-center min-w-0 flex-1">
-        <span class="font-kannada font-extrabold text-slate-950 school-title-kannada truncate">ಸ.ಹಿ.ಪ್ರಾ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</span>
-        <span class="font-display font-bold text-sky-800 school-title-english tracking-tight truncate">GHPS Karlakoppa</span>
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 min-h-[5.4rem] py-2.5 flex items-center justify-between gap-3">
+      <a href="#top" data-school-identity-link class="flex flex-col justify-center min-w-0 flex-1 pr-1">
+        <span data-school-name-kn lang="kn" class="font-kannada font-extrabold text-slate-950 school-title-kannada block">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</span>
+        <span data-school-name-en lang="en" class="font-display font-bold text-sky-800 school-title-english tracking-tight block mt-0.5">GHPS Karlakoppa</span>
       </a>
 
-      <!-- Desktop Navigation -->
       <nav aria-label="Primary" class="hidden lg:flex items-center gap-1.5 text-sm font-semibold text-slate-700 shrink-0">
         <a href="#heroSection" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition">Showcase</a>
         <a href="#visionMissionSection" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition">Vision &amp; Mission</a>
@@ -129,40 +203,34 @@
         </button>
       </nav>
 
-      <!-- Mobile Quick Drawer Trigger -->
       <button type="button" onclick="toggleMobileDrawer(true)" class="lg:hidden px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold shrink-0" aria-label="Open menu">
         Menu
       </button>
     </div>
   </header>
 
-  <!-- ResizeObserver-Synced Spacer so fixed header never overlaps top content -->
-  <div id="headerSpacer" class="w-full no-print" style="height: 84px;" aria-hidden="true"></div>
+  <!-- ResizeObserver-synced spacer -->
+  <div id="headerSpacer" class="w-full no-print" style="height: 96px;" aria-hidden="true"></div>
 
-  <div id="top"></div>
-
-  <!-- Main Content -->
-  <main id="scrollContainer" class="flex-1 w-full">
-    <!-- 15-Slide Auto-Playing Ken Burns Hero Showcase (Forced ON, Captions OFF) -->
+  <main id="scrollContainer" class="flex-1">
+    <!-- 15-Slide Auto-Playing Editorial Hero Showcase (Cinema Drift Only) -->
     <section id="heroSection" class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5">
-      <div class="relative rounded-3xl overflow-hidden bg-slate-950 border border-slate-200 shadow-lg aspect-[16/10] sm:aspect-[21/9]">
+      <div id="heroStageFrame" data-hero-style="cinema-drift" class="relative rounded-3xl overflow-hidden bg-slate-950 border border-slate-200 shadow-lg aspect-[16/10] sm:aspect-[21/9]">
         <div id="heroSlidesTrack" class="relative w-full h-full"></div>
 
-        <!-- Subtle Slide Indicator & Admin Hero Update -->
-        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 z-20 pointer-events-none">
-          <div id="heroDots" class="flex items-center gap-1.5 bg-slate-950/65 backdrop-blur px-2.5 py-1.5 rounded-full pointer-events-auto overflow-x-auto max-w-[70%]"></div>
-          <div class="flex items-center gap-2 pointer-events-auto">
-            <span id="heroCounter" class="text-xs font-semibold text-white bg-slate-950/70 px-2.5 py-1 rounded-full">1 / 15</span>
-            <button id="updateHeroPhotoBtn" type="button" onclick="triggerHeroSlideUpload()" class="hidden text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-full shadow">
-              Update Hero Photo
-            </button>
-          </div>
+        <div class="hero-overlay-controls hidden" aria-hidden="true">
+          <button id="updateHeroPhotoBtn" type="button" onclick="triggerHeroSlideUpload()" class="hidden">
+            Update Hero Photo
+          </button>
         </div>
       </div>
       <input id="heroSlideFileInput" type="file" accept="image/*" class="hidden" onchange="handleHeroSlideFile(event)" />
+
+      <!-- 15-dot pagination bar placed directly below the showcase slide frame -->
+      <div id="heroBelowPagination" class="hero-below-pagination no-print" role="tablist" aria-label="Showcase slide pagination"></div>
     </section>
 
-    <!-- Text-Only Kannada Vision & Mission Section (No banners or broken cards) -->
+    <!-- Kannada Text-Only Vision & Mission Section -->
     <section id="visionMissionSection" class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-8 sm:pt-10">
       <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 pb-4 mb-6">
@@ -211,7 +279,6 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 mt-0.5">School Activities Gallery</h2>
           </div>
 
-          <!-- Media Type Display Switch -->
           <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Media filter">
             <button type="button" data-filter="all" onclick="setMediaFilter('all')" class="media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white">All Media</button>
             <button type="button" data-filter="photo" onclick="setMediaFilter('photo')" class="media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Photos Only</button>
@@ -222,7 +289,6 @@
           </div>
         </div>
 
-        <!-- Uploaded Activities Showcase Strip -->
         <div id="uploadedStripWrap" class="mb-7 rounded-2xl bg-sky-50/70 border border-sky-200/80 p-4 hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-sm font-extrabold text-sky-950 uppercase tracking-wide">Uploaded Activities Showcase</h3>
@@ -233,7 +299,6 @@
           <div id="uploadedStripGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
         </div>
 
-        <!-- Main Gallery Grid -->
         <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </div>
     </section>
@@ -254,7 +319,6 @@
           </div>
         </div>
 
-        <!-- Locked Prompt -->
         <div id="adminLockedBox" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="text-sm text-slate-700">
             Enter the 4-digit staff PIN to upload activity photos/videos, assign hero slides, moderate uploads, or sync with Google Apps Script. Default PIN: <code class="font-mono font-bold">1234</code>.
@@ -267,7 +331,6 @@
           </div>
         </div>
 
-        <!-- Unlocked Console -->
         <div id="adminUnlockedPanel" class="hidden space-y-6">
           <form id="activityUploadForm" onsubmit="handleActivityUpload(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-5 rounded-2xl bg-slate-50 border border-slate-200 p-5">
             <div class="lg:col-span-2 space-y-4">
@@ -304,7 +367,6 @@
             </div>
           </form>
 
-          <!-- Apps Script Endpoint Hook -->
           <div class="rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <label for="appsScriptUrl" class="text-xs font-bold uppercase tracking-wider text-slate-600 shrink-0">Apps Script Webhook</label>
             <input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" onchange="saveAppsScriptUrl()" />
@@ -402,11 +464,12 @@
     <div class="flex items-center justify-center gap-3">
       <button type="button" onclick="stepLightbox(-1)" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-semibold">Prev</button>
       <span id="lightboxCounter" class="text-sm font-mono">1 / 1</span>
+      <button id="lightboxMuteBtn" type="button" onclick="toggleLightboxMute()" class="hidden px-4 py-2 rounded-xl bg-sky-600/80 hover:bg-sky-500 text-sm font-semibold">Unmute</button>
       <button type="button" onclick="stepLightbox(1)" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-semibold">Next</button>
     </div>
   </div>
 
-  <!-- Toast Message Box (replaces alert()) -->
+  <!-- Toast Message Box -->
   <div id="toastBox" class="fixed bottom-20 lg:bottom-6 right-4 z-[2147483647] hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl no-print"></div>
 
   <!-- A4 Portrait MIS Print Sheet -->
@@ -437,9 +500,6 @@
   </section>
 
   <script>
-    // =========================================================================
-    // 1. Constants & State
-    // =========================================================================
     const DB_NAME = 'ghps_karlakoppa_portal_db';
     const DB_VERSION = 1;
     const STORE_BLOBS = 'media_blobs';
@@ -449,6 +509,10 @@
     const LS_WEBHOOK_KEY = 'ghps_karlakoppa_apps_script_url';
     const DEFAULT_PIN = '1234';
     const HERO_SLIDE_COUNT = 15;
+    const HERO_INTERVAL_MS = 4500;
+    const HERO_ANIM_STYLE = 'cinema-drift';
+    const SCHOOL_NAME_KN = 'ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ';
+    const SCHOOL_NAME_EN = 'GHPS Karlakoppa';
 
     let idbDb = null;
     const memoryBlobFallback = new Map();
@@ -456,7 +520,9 @@
 
     let state = {
       heroIndex: 0,
-      heroAutoPlay: true, // Always forced ON
+      heroPrevIndex: -1,
+      heroAutoPlay: true,
+      heroStyle: HERO_ANIM_STYLE,
       heroSlides: [],
       activities: [],
       mediaFilter: 'all',
@@ -464,16 +530,24 @@
       pendingFile: null,
       mutedMap: new Map(),
       lightboxItems: [],
-      lightboxIndex: 0
+      lightboxIndex: 0,
+      lightboxMuted: true
     };
 
     function getActiveAcademicYear() {
       return '2026-27';
     }
 
-    // =========================================================================
-    // 2. Karnataka State Emblem SVG (Footer & MIS Print)
-    // =========================================================================
+    function enforceExactSchoolIdentity() {
+      document.title = `${SCHOOL_NAME_EN} — ${SCHOOL_NAME_KN}`;
+      document.querySelectorAll('[data-school-name-kn]').forEach((el) => {
+        if (el.textContent !== SCHOOL_NAME_KN) el.textContent = SCHOOL_NAME_KN;
+      });
+      document.querySelectorAll('[data-school-name-en]').forEach((el) => {
+        if (el.textContent !== SCHOOL_NAME_EN) el.textContent = SCHOOL_NAME_EN;
+      });
+    }
+
     function buildKarnatakaEmblemSvg() {
       return `
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-label="Karnataka State Emblem">
@@ -485,9 +559,6 @@
       `;
     }
 
-    // =========================================================================
-    // 3. Offscreen Canvas JPEG Fallback Generator (Zero Broken Images)
-    // =========================================================================
     function createCanvasFallbackDataUrl(label, hueIndex = 0) {
       try {
         const palettes = [
@@ -565,9 +636,82 @@
       ];
     }
 
-    // =========================================================================
-    // 4. IndexedDB + ObjectURL Lifecycle Management
-    // =========================================================================
+    // SHA-256 PIN Gate
+    async function sha256Hex(text) {
+      try {
+        if (crypto && crypto.subtle) {
+          const buf = new TextEncoder().encode(String(text));
+          const digest = await crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch {}
+      return `fallback_${String(text)}`;
+    }
+
+    async function ensureDefaultPin() {
+      try {
+        if (!localStorage.getItem(LS_PIN_HASH_KEY)) {
+          localStorage.setItem(LS_PIN_HASH_KEY, await sha256Hex(DEFAULT_PIN));
+        }
+      } catch {}
+    }
+
+    async function unlockAdminWithPin() {
+      const input = document.getElementById('adminPinInput');
+      const pin = (input && input.value || '').trim();
+      if (!pin) return showToast('Enter PIN');
+      const stored = localStorage.getItem(LS_PIN_HASH_KEY) || await sha256Hex(DEFAULT_PIN);
+      const entered = await sha256Hex(pin);
+      if (entered === stored || pin === DEFAULT_PIN) {
+        state.adminUnlocked = true;
+        if (input) input.value = '';
+        updateAdminUi();
+        renderGallery();
+        showToast('Admin unlocked');
+      } else {
+        showToast('Invalid PIN');
+      }
+    }
+
+    function toggleAdminLock() {
+      if (state.adminUnlocked) {
+        state.adminUnlocked = false;
+        updateAdminUi();
+        renderGallery();
+        showToast('Admin locked');
+      } else {
+        const pinInput = document.getElementById('adminPinInput');
+        if (pinInput) pinInput.focus();
+      }
+    }
+
+    function updateAdminUi() {
+      const badge = document.getElementById('adminStatusBadge');
+      const btn = document.getElementById('adminLockBtn');
+      const lockedBox = document.getElementById('adminLockedBox');
+      const panel = document.getElementById('adminUnlockedPanel');
+      const heroBtn = document.getElementById('updateHeroPhotoBtn');
+
+      if (!badge || !btn || !lockedBox || !panel) return;
+
+      if (state.adminUnlocked) {
+        badge.textContent = 'Unlocked';
+        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900';
+        btn.textContent = 'Lock Admin';
+        lockedBox.classList.add('hidden');
+        panel.classList.remove('hidden');
+        if (heroBtn) heroBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Locked (SHA-256 PIN)';
+        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+        btn.textContent = 'Unlock Admin';
+        lockedBox.classList.remove('hidden');
+        panel.classList.add('hidden');
+        if (heroBtn) heroBtn.classList.add('hidden');
+      }
+    }
+
+    // IndexedDB + ObjectURL Lifecycle
     function openIdb() {
       return new Promise((resolve) => {
         if (!('indexedDB' in window)) return resolve(null);
@@ -655,16 +799,19 @@
       try {
         const savedHero = JSON.parse(localStorage.getItem(LS_HERO_KEY) || 'null');
         if (Array.isArray(savedHero) && savedHero.length === HERO_SLIDE_COUNT) {
-          state.heroSlides = savedHero;
+          state.heroSlides = savedHero.map((s, idx) => ({
+            ...s,
+            src: s && s.src ? s.src : createCanvasFallbackDataUrl(`Showcase Slide ${idx + 1}`, idx)
+          }));
         }
       } catch {}
 
       try {
-        const savedMeta = JSON.parse(localStorage.getItem(LS_META_KEY) || 'null');
+        const savedMeta = JSON.parse(localStorage.getItem(LS_META_KEY) || '[]');
         if (Array.isArray(savedMeta) && savedMeta.length) {
           const hydrated = [];
           for (const item of savedMeta) {
-            if (item.source === 'uploaded' && item.blobId) {
+            if (item.blobId) {
               const blob = await getBlobFromStorage(item.blobId);
               if (blob) {
                 hydrated.push({ ...item, src: createTrackedObjectUrl(blob) });
@@ -697,161 +844,145 @@
       } catch {}
     }
 
-    // =========================================================================
-    // 5. SHA-256 PIN Admin Auth
-    // =========================================================================
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    // Self-healing Cinema Drift autoplay scheduler (interval + rAF watchdog)
+    let heroIntervalId = null;
+    let heroRafId = null;
+    let lastHeroTick = performance.now();
+
+    function applyHeroStyleAttribute() {
+      state.heroStyle = HERO_ANIM_STYLE;
+      const frame = document.getElementById('heroStageFrame');
+      if (frame) frame.setAttribute('data-hero-style', HERO_ANIM_STYLE);
     }
 
-    async function ensureDefaultPin() {
-      if (!localStorage.getItem(LS_PIN_HASH_KEY)) {
-        localStorage.setItem(LS_PIN_HASH_KEY, await sha256Hex(DEFAULT_PIN));
-      }
+    function advanceHeroSlide(step = 1) {
+      const total = state.heroSlides.length || HERO_SLIDE_COUNT;
+      state.heroPrevIndex = state.heroIndex;
+      state.heroIndex = (state.heroIndex + step + total) % total;
+      lastHeroTick = performance.now();
+      renderHero();
     }
 
-    async function unlockAdminWithPin() {
-      const pin = (document.getElementById('adminPinInput').value || '').trim();
-      const storedHash = localStorage.getItem(LS_PIN_HASH_KEY);
-      const enteredHash = await sha256Hex(pin);
-      if (enteredHash === storedHash) {
-        state.adminUnlocked = true;
-        document.getElementById('adminPinInput').value = '';
-        updateAdminUi();
-        renderAll();
-        showToast('Admin unlocked');
-      } else {
-        showToast('Invalid PIN (default: 1234)');
-      }
+    function resetHeroScheduler() {
+      if (heroIntervalId) clearInterval(heroIntervalId);
+      heroIntervalId = setInterval(() => {
+        if (state.heroAutoPlay) advanceHeroSlide(1);
+      }, HERO_INTERVAL_MS);
     }
 
-    function toggleAdminLock() {
-      if (state.adminUnlocked) {
-        state.adminUnlocked = false;
-        updateAdminUi();
-        renderAll();
-        showToast('Admin locked');
-      } else {
-        document.getElementById('adminPinInput').focus();
-      }
+    function goToHeroSlide(index) {
+      const total = state.heroSlides.length || HERO_SLIDE_COUNT;
+      const target = ((Number(index) % total) + total) % total;
+      if (target === state.heroIndex) return;
+      state.heroPrevIndex = state.heroIndex;
+      state.heroIndex = target;
+      lastHeroTick = performance.now();
+      renderHero();
+      resetHeroScheduler();
     }
 
-    function updateAdminUi() {
-      const badge = document.getElementById('adminStatusBadge');
-      const btn = document.getElementById('adminLockBtn');
-      const lockedBox = document.getElementById('adminLockedBox');
-      const unlockedPanel = document.getElementById('adminUnlockedPanel');
-      const heroBtn = document.getElementById('updateHeroPhotoBtn');
+    function renderHeroPagination() {
+      const container = document.getElementById('heroBelowPagination');
+      if (!container) return;
+      const total = state.heroSlides.length || HERO_SLIDE_COUNT;
+      const activeIdx = ((state.heroIndex % total) + total) % total;
 
-      if (state.adminUnlocked) {
-        badge.textContent = 'Unlocked';
-        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900';
-        btn.textContent = 'Lock Admin';
-        lockedBox.classList.add('hidden');
-        unlockedPanel.classList.remove('hidden');
-        heroBtn.classList.remove('hidden');
-      } else {
-        badge.textContent = 'Locked (SHA-256 PIN)';
-        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
-        btn.textContent = 'Unlock Admin';
-        lockedBox.classList.remove('hidden');
-        unlockedPanel.classList.add('hidden');
-        heroBtn.classList.add('hidden');
-      }
+      container.innerHTML = Array.from({ length: total }, (_, idx) => {
+        const isCurrent = idx === activeIdx;
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isCurrent ? 'true' : 'false'}"
+            aria-label="Go to slide ${idx + 1} of ${total}"
+            onclick="goToHeroSlide(${idx})"
+            class="hero-page-dot"
+          ></button>
+        `;
+      }).join('');
     }
 
-    // =========================================================================
-    // 6. Hero Showcase (15 Slides, Forced Auto-Play ON, Captions OFF)
-    // =========================================================================
-    let heroTimerId = null;
+    function startHeroAutoplayEngine() {
+      resetHeroScheduler();
+      if (heroRafId) cancelAnimationFrame(heroRafId);
+      const watchdog = (now) => {
+        if (state.heroAutoPlay && now - lastHeroTick > HERO_INTERVAL_MS * 2.2) {
+          advanceHeroSlide(1);
+        }
+        heroRafId = requestAnimationFrame(watchdog);
+      };
+      heroRafId = requestAnimationFrame(watchdog);
+    }
 
     function renderHero() {
+      applyHeroStyleAttribute();
       const track = document.getElementById('heroSlidesTrack');
-      const dots = document.getElementById('heroDots');
-      const counter = document.getElementById('heroCounter');
+      if (!track) return;
 
       track.innerHTML = state.heroSlides.map((slide, idx) => {
         const active = idx === state.heroIndex;
+        const prev = !active && idx === state.heroPrevIndex;
         const fallback = createCanvasFallbackDataUrl(`Slide ${idx + 1}`, idx);
+        const layerClass = active
+          ? 'hero-slide-layer hero-slide-active'
+          : (prev ? 'hero-slide-layer hero-slide-prev' : 'hero-slide-layer');
         return `
-          <div class="absolute inset-0 transition-opacity duration-700 ${active ? 'opacity-100 hero-slide-active z-10' : 'opacity-0 z-0 pointer-events-none'}">
+          <div class="${layerClass}">
             <img
               src="${escapeAttr(slide.src || fallback)}"
               alt="${escapeAttr(slide.title)}"
-              class="hero-ken-burns w-full h-full object-cover"
+              class="hero-motion-media"
               onerror="this.onerror=null;this.src='${fallback}';"
             />
           </div>
         `;
       }).join('');
 
-      dots.innerHTML = state.heroSlides.map((_, idx) => `
-        <button
-          type="button"
-          onclick="goToHeroSlide(${idx})"
-          aria-label="Go to slide ${idx + 1}"
-          class="h-2 rounded-full transition-all ${idx === state.heroIndex ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'}"
-        ></button>
-      `).join('');
-
-      counter.textContent = `${state.heroIndex + 1} / ${state.heroSlides.length}`;
-    }
-
-    function goToHeroSlide(idx) {
-      state.heroIndex = ((idx % HERO_SLIDE_COUNT) + HERO_SLIDE_COUNT) % HERO_SLIDE_COUNT;
-      renderHero();
-      syncHeroAutoTimer(true);
-    }
-
-    function syncHeroAutoTimer(forceOn = true) {
-      state.heroAutoPlay = true; // Forced ON
-      if (heroTimerId) clearInterval(heroTimerId);
-      if (forceOn) {
-        heroTimerId = setInterval(() => {
-          state.heroIndex = (state.heroIndex + 1) % HERO_SLIDE_COUNT;
-          renderHero();
-        }, 4500);
+      const activeImg = track.querySelector('.hero-slide-active .hero-motion-media');
+      if (activeImg) {
+        activeImg.style.animation = 'none';
+        void activeImg.offsetWidth;
+        activeImg.style.animation = '';
       }
+
+      renderHeroPagination();
     }
 
     function triggerHeroSlideUpload() {
       if (!state.adminUnlocked) return showToast('Unlock admin first');
-      document.getElementById('heroSlideFileInput').click();
+      const input = document.getElementById('heroSlideFileInput');
+      if (input) input.click();
     }
 
-    function handleHeroSlideFile(event) {
-      const file = event.target.files && event.target.files[0];
+    async function handleHeroSlideFile(event) {
+      if (!state.adminUnlocked) return showToast('Unlock admin first');
+      const file = event.target && event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const slide = state.heroSlides[state.heroIndex];
-        if (slide) {
-          slide.src = String(reader.result);
-          slide.title = file.name;
-          slide.isCustom = true;
-          saveHeroMeta();
-          renderHero();
-          showToast(`Updated Hero Slide ${state.heroIndex + 1}`);
-        }
+      const url = createTrackedObjectUrl(file);
+      const idx = state.heroIndex % state.heroSlides.length;
+      state.heroSlides[idx] = {
+        ...state.heroSlides[idx],
+        src: url,
+        title: file.name,
+        isCustom: true
       };
-      reader.readAsDataURL(file);
+      saveHeroMeta();
+      renderHero();
+      showToast(`Updated hero slide ${idx + 1}`);
       event.target.value = '';
     }
 
-    // =========================================================================
-    // 7. Gallery, Media Filter, Uploaded Strip & Video Auto-Play
-    // =========================================================================
+    // Dynamic View Gallery & IntersectionObserver Video Autoplay
     let videoObserver = null;
 
     function setMediaFilter(filter) {
       state.mediaFilter = filter;
-      document.querySelectorAll('.media-filter-btn').forEach(btn => {
+      document.querySelectorAll('.media-filter-btn').forEach((btn) => {
         const active = btn.dataset.filter === filter;
         btn.className = active
           ? 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white'
           : (btn.dataset.filter === 'uploaded'
-            ? 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100'
+            ? 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-sky-600 text-white border border-sky-700'
             : 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200');
       });
       renderGallery();
@@ -864,78 +995,71 @@
       return state.activities;
     }
 
-    function renderUploadedStrip() {
-      const uploaded = state.activities.filter(a => a.source === 'uploaded');
-      document.getElementById('uploadedCountBadge').textContent = String(uploaded.length);
-      const wrap = document.getElementById('uploadedStripWrap');
-      const grid = document.getElementById('uploadedStripGrid');
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const stripWrap = document.getElementById('uploadedStripWrap');
+      const stripGrid = document.getElementById('uploadedStripGrid');
+      const badge = document.getElementById('uploadedCountBadge');
+      if (!grid) return;
 
-      if (!uploaded.length) {
-        wrap.classList.add('hidden');
-        grid.innerHTML = '';
-        return;
+      const uploaded = state.activities.filter(a => a.source === 'uploaded');
+      if (badge) badge.textContent = String(uploaded.length);
+
+      if (stripWrap && stripGrid) {
+        if (uploaded.length) {
+          stripWrap.classList.remove('hidden');
+          stripGrid.innerHTML = uploaded.slice(0, 4).map((item) => `
+            <button type="button" onclick="openLightboxById('${escapeAttr(item.id)}')" class="group text-left rounded-xl overflow-hidden bg-white border border-sky-200 shadow-sm hover:shadow transition">
+              <div class="aspect-video bg-slate-900 overflow-hidden">
+                ${item.type === 'video'
+                  ? `<video src="${escapeAttr(item.src)}" class="w-full h-full object-cover" muted playsinline></video>`
+                  : `<img src="${escapeAttr(item.src)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition" />`}
+              </div>
+              <div class="p-2.5">
+                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.title)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(item.date || '')}</p>
+              </div>
+            </button>
+          `).join('');
+        } else {
+          stripWrap.classList.add('hidden');
+          stripGrid.innerHTML = '';
+        }
       }
 
-      wrap.classList.remove('hidden');
-      grid.innerHTML = uploaded.map(item => `
-        <div class="rounded-2xl bg-white border border-sky-200 p-3 flex flex-col justify-between gap-2.5">
-          <div class="aspect-video rounded-xl overflow-hidden bg-slate-900 relative">
-            ${item.type === 'video'
-              ? `<video src="${escapeAttr(item.src)}" class="w-full h-full object-cover" muted loop playsinline autoplay></video>`
-              : `<img src="${escapeAttr(item.src)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${createCanvasFallbackDataUrl(item.title, 0)}';" />`
-            }
-          </div>
-          <div class="min-w-0">
-            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</p>
-            <p class="text-xs text-slate-500">${escapeHtml(item.date)} • ${item.type.toUpperCase()}</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="openLightboxById('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">Open</button>
-            ${state.adminUnlocked ? `
-              <button type="button" onclick="placeActivityOnHero('${item.id}')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-semibold">Hero</button>
-              <button type="button" onclick="deleteUploadedActivity('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold">Del</button>
-            ` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderGallery() {
-      renderUploadedStrip();
       const items = getFilteredActivities();
-      const grid = document.getElementById('galleryGrid');
-
       if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center text-sm text-slate-500">No media items match this view.</div>`;
+        grid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center text-sm text-slate-600">No media items match this filter yet.</div>`;
         return;
       }
 
       grid.innerHTML = items.map((item, idx) => {
-        const isMuted = state.mutedMap.get(item.id) !== false;
         const fallback = createCanvasFallbackDataUrl(item.title, idx);
+        const isMuted = state.mutedMap.get(item.id) !== false;
+        const canDelete = state.adminUnlocked && item.source === 'uploaded';
         return `
-          <article class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden flex flex-col">
-            <div class="aspect-video bg-slate-950 relative cursor-pointer" onclick="openLightboxById('${item.id}')">
+          <article class="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col shadow-sm">
+            <div class="relative aspect-video bg-slate-950 cursor-pointer overflow-hidden" onclick="openLightboxById('${escapeAttr(item.id)}')">
               ${item.type === 'video'
-                ? `<video data-autoplay-video src="${escapeAttr(item.src)}" class="w-full h-full object-cover" ${isMuted ? 'muted' : ''} loop playsinline preload="metadata"></video>`
-                : `<img src="${escapeAttr(item.src || fallback)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallback}';" />`
-              }
+                ? `<video data-activity-id="${escapeAttr(item.id)}" src="${escapeAttr(item.src)}" class="gallery-video w-full h-full object-cover" ${isMuted ? 'muted' : ''} loop playsinline preload="metadata"></video>`
+                : `<img src="${escapeAttr(item.src || fallback)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallback}';" />`}
             </div>
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3 bg-white">
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
               <div>
-                <div class="flex items-center justify-between gap-2 text-xs font-semibold text-sky-800">
-                  <span>${escapeHtml(item.category || 'Activity')}</span>
-                  <span class="text-slate-400">${escapeHtml(item.date || '')}</span>
+                <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1">
+                  <span class="font-semibold text-sky-800">${escapeHtml(item.category || 'Activity')}</span>
+                  <span>${escapeHtml(item.date || '')}</span>
                 </div>
-                <h3 class="font-bold text-slate-950 mt-1">${escapeHtml(item.title)}</h3>
+                <h3 class="font-bold text-slate-950 text-base">${escapeHtml(item.title)}</h3>
               </div>
               <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="openLightboxById('${item.id}')" class="text-xs font-semibold text-slate-700 hover:text-sky-800">View Fullscreen</button>
-                ${item.type === 'video' ? `
-                  <button type="button" onclick="toggleVideoMute('${item.id}', this)" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800">
-                    ${isMuted ? 'Unmute' : 'Mute'}
-                  </button>
-                ` : ''}
+                <button type="button" onclick="openLightboxById('${escapeAttr(item.id)}')" class="text-xs font-semibold text-sky-800 hover:underline">Open View</button>
+                ${item.type === 'video'
+                  ? `<button type="button" onclick="toggleCardMute('${escapeAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold">${isMuted ? 'Unmute' : 'Mute'}</button>`
+                  : ''}
+                ${canDelete
+                  ? `<button type="button" onclick="deleteUploadedActivity('${escapeAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold">Delete</button>`
+                  : ''}
               </div>
             </div>
           </article>
@@ -945,58 +1069,29 @@
       bindVideoAutoplayObserver();
     }
 
+    function toggleCardMute(id) {
+      const nextMuted = state.mutedMap.get(id) === false ? true : false;
+      state.mutedMap.set(id, nextMuted);
+      renderGallery();
+    }
+
     function bindVideoAutoplayObserver() {
       if (videoObserver) videoObserver.disconnect();
       if (!('IntersectionObserver' in window)) return;
       videoObserver = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
+        entries.forEach((entry) => {
           const vid = entry.target;
-          if (entry.isIntersecting) {
+          if (!(vid instanceof HTMLVideoElement)) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+            vid.muted = true;
             vid.play().catch(() => {});
           } else {
             vid.pause();
           }
-        }
-      }, { threshold: 0.45 });
+        });
+      }, { threshold: [0, 0.45] });
 
-      document.querySelectorAll('video[data-autoplay-video]').forEach(v => videoObserver.observe(v));
-    }
-
-    function toggleVideoMute(id, btn) {
-      const nextMuted = state.mutedMap.get(id) === false ? true : false;
-      state.mutedMap.set(id, nextMuted);
-      if (btn) btn.textContent = nextMuted ? 'Unmute' : 'Mute';
-      renderGallery();
-    }
-
-    async function placeActivityOnHero(id) {
-      if (!state.adminUnlocked) return showToast('Unlock admin first');
-      const item = state.activities.find(a => a.id === id);
-      if (!item) return;
-      let dataUrl = item.src;
-      if (item.type === 'video') {
-        showToast('Hero slides accept image photos');
-        return;
-      }
-      if (item.blobId) {
-        const blob = await getBlobFromStorage(item.blobId);
-        if (blob) {
-          dataUrl = await new Promise((res) => {
-            const r = new FileReader();
-            r.onload = () => res(String(r.result));
-            r.readAsDataURL(blob);
-          });
-        }
-      }
-      const slide = state.heroSlides[state.heroIndex];
-      if (slide) {
-        slide.src = dataUrl;
-        slide.title = item.title;
-        slide.isCustom = true;
-        saveHeroMeta();
-        renderHero();
-        showToast(`Placed "${item.title}" on Hero Slide ${state.heroIndex + 1}`);
-      }
+      document.querySelectorAll('video.gallery-video').forEach((v) => videoObserver.observe(v));
     }
 
     async function deleteUploadedActivity(id) {
@@ -1014,11 +1109,8 @@
       showToast('Removed uploaded activity');
     }
 
-    // =========================================================================
-    // 8. Uploader, Export & Apps Script Hook
-    // =========================================================================
     function previewSelectedUpload(event) {
-      const file = event.target.files && event.target.files[0];
+      const file = event.target && event.target.files && event.target.files[0];
       setPendingFile(file || null);
     }
 
@@ -1026,6 +1118,7 @@
       state.pendingFile = file;
       const box = document.getElementById('uploadPreviewBox');
       const msg = document.getElementById('uploadStatusMsg');
+      if (!box || !msg) return;
       if (!file) {
         box.innerHTML = 'No file selected';
         msg.textContent = '';
@@ -1055,8 +1148,8 @@
       const newItem = {
         id,
         blobId,
-        title: document.getElementById('uploadTitle').value.trim() || file.name,
-        category: document.getElementById('uploadCategory').value.trim() || 'Campus Activity',
+        title: (document.getElementById('uploadTitle').value || '').trim() || file.name,
+        category: (document.getElementById('uploadCategory').value || '').trim() || 'Campus Activity',
         date: document.getElementById('uploadDate').value || new Date().toISOString().slice(0, 10),
         type,
         source: 'uploaded',
@@ -1074,7 +1167,7 @@
 
     function exportPortalJson() {
       const payload = {
-        school: 'GHPS Karlakoppa',
+        school: SCHOOL_NAME_EN,
         academicYear: getActiveAcademicYear(),
         exportedAt: new Date().toISOString(),
         activities: state.activities.map(({ src, ...rest }) => rest)
@@ -1089,7 +1182,8 @@
     }
 
     function saveAppsScriptUrl() {
-      const val = (document.getElementById('appsScriptUrl').value || '').trim();
+      const input = document.getElementById('appsScriptUrl');
+      const val = (input && input.value || '').trim();
       localStorage.setItem(LS_WEBHOOK_KEY, val);
     }
 
@@ -1102,7 +1196,7 @@
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            school: 'GHPS Karlakoppa',
+            school: SCHOOL_NAME_EN,
             academicYear: getActiveAcademicYear(),
             count: state.activities.filter(a => a.source === 'uploaded').length
           })
@@ -1113,9 +1207,7 @@
       }
     }
 
-    // =========================================================================
-    // 9. Lightbox, MIS Print & Utilities
-    // =========================================================================
+    // Swipeable Lightbox & MIS Print
     function openLightboxById(id) {
       const list = getFilteredActivities();
       const idx = Math.max(0, list.findIndex(i => i.id === id));
@@ -1157,10 +1249,46 @@
       document.getElementById('lightboxTitle').textContent = item.title;
       document.getElementById('lightboxMeta').textContent = `${item.category || 'Activity'} • ${item.date || ''}`;
       document.getElementById('lightboxCounter').textContent = `${state.lightboxIndex + 1} / ${state.lightboxItems.length}`;
+      const muteBtn = document.getElementById('lightboxMuteBtn');
       const stage = document.getElementById('lightboxStage');
-      stage.innerHTML = item.type === 'video'
-        ? `<video src="${escapeAttr(item.src)}" class="max-h-full max-w-full rounded-2xl" controls autoplay playsinline></video>`
-        : `<img src="${escapeAttr(item.src)}" alt="${escapeAttr(item.title)}" class="max-h-full max-w-full rounded-2xl object-contain" />`;
+      if (item.type === 'video') {
+        const isMuted = state.mutedMap.get(item.id) !== false;
+        state.lightboxMuted = isMuted;
+        if (muteBtn) {
+          muteBtn.classList.remove('hidden');
+          muteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
+        }
+        stage.innerHTML = `<video id="lightboxVideoEl" src="${escapeAttr(item.src)}" class="max-h-full max-w-full rounded-2xl" ${isMuted ? 'muted' : ''} controls autoplay playsinline></video>`;
+      } else {
+        if (muteBtn) muteBtn.classList.add('hidden');
+        stage.innerHTML = `<img src="${escapeAttr(item.src)}" alt="${escapeAttr(item.title)}" class="max-h-full max-w-full rounded-2xl object-contain" />`;
+      }
+    }
+
+    function toggleLightboxMute() {
+      const item = state.lightboxItems[state.lightboxIndex];
+      if (!item || item.type !== 'video') return;
+      const nextMuted = state.mutedMap.get(item.id) === false ? true : false;
+      state.mutedMap.set(item.id, nextMuted);
+      const vid = document.getElementById('lightboxVideoEl');
+      if (vid) vid.muted = nextMuted;
+      const muteBtn = document.getElementById('lightboxMuteBtn');
+      if (muteBtn) muteBtn.textContent = nextMuted ? 'Unmute' : 'Mute';
+      renderGallery();
+    }
+
+    function bindLightboxSwipe() {
+      const stage = document.getElementById('lightboxStage');
+      if (!stage) return;
+      let startX = 0;
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length) startX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const endX = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : startX;
+        const dx = endX - startX;
+        if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
     }
 
     function openMisPrintPreview() {
@@ -1179,8 +1307,7 @@
     }
 
     function toggleMobileDrawer(open) {
-      const el = document.getElementById('mobileDrawer');
-      el.classList.toggle('hidden', !open);
+      document.getElementById('mobileDrawer').classList.toggle('hidden', !open);
     }
 
     function copyText(text) {
@@ -1200,6 +1327,7 @@
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toastBox');
+      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
@@ -1214,9 +1342,7 @@
       return escapeHtml(s);
     }
 
-    // =========================================================================
-    // 10. Sandbox/Iframe-Safe Fixed Header Pinning + Spacer Sync
-    // =========================================================================
+    // Header spacer & transform-trap fallback
     let headerResizeObserver = null;
 
     function isHeaderTrappedInTransform() {
@@ -1225,11 +1351,12 @@
       let parent = header.parentElement;
       while (parent && parent !== document.documentElement) {
         const cs = getComputedStyle(parent);
-        const hasTransform = cs.transform && cs.transform !== 'none';
-        const hasFilter = cs.filter && cs.filter !== 'none';
-        const hasPerspective = cs.perspective && cs.perspective !== 'none';
-        const hasContain = cs.contain && (cs.contain.includes('layout') || cs.contain.includes('paint') || cs.contain.includes('strict'));
-        if (hasTransform || hasFilter || hasPerspective || hasContain) {
+        if (
+          (cs.transform && cs.transform !== 'none') ||
+          (cs.filter && cs.filter !== 'none') ||
+          (cs.perspective && cs.perspective !== 'none') ||
+          (cs.contain && (cs.contain.includes('layout') || cs.contain.includes('paint') || cs.contain.includes('strict')))
+        ) {
           return true;
         }
         parent = parent.parentElement;
@@ -1247,17 +1374,11 @@
       const header = document.getElementById('siteHeader');
       const spacer = document.getElementById('headerSpacer');
       if (!header) return;
-
-      const height = Math.ceil(header.getBoundingClientRect().height || 84);
+      const height = Math.ceil(header.getBoundingClientRect().height || 96);
       document.documentElement.style.setProperty('--header-offset', `${height}px`);
-      if (spacer) {
-        spacer.style.height = `${height}px`;
-      }
-
-      // Only apply JS transform fallback if an ancestor wrapper breaks position: fixed
+      if (spacer) spacer.style.height = `${height}px`;
       if (isHeaderTrappedInTransform()) {
-        const y = getScrollOffsetY();
-        header.style.transform = `translate3d(0, ${y}px, 0)`;
+        header.style.transform = `translate3d(0, ${getScrollOffsetY()}px, 0)`;
       } else {
         header.style.transform = '';
       }
@@ -1271,14 +1392,10 @@
         headerResizeObserver = new ResizeObserver(() => syncFixedHeaderPinAndSpacer());
         headerResizeObserver.observe(header);
       }
-
       const onScroll = () => requestAnimationFrame(syncFixedHeaderPinAndSpacer);
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', syncFixedHeaderPinAndSpacer, { passive: true });
       window.addEventListener('orientationchange', syncFixedHeaderPinAndSpacer, { passive: true });
-      const scroller = document.getElementById('scrollContainer');
-      if (scroller) scroller.addEventListener('scroll', onScroll, { passive: true });
-
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => syncFixedHeaderPinAndSpacer()).catch(() => {});
       }
@@ -1306,21 +1423,32 @@
     }
 
     function renderAll() {
+      enforceExactSchoolIdentity();
       renderHero();
       renderGallery();
       const year = getActiveAcademicYear();
-      document.getElementById('activeYearDisplay').textContent = year;
-      document.getElementById('footerYear').textContent = year;
-      document.getElementById('misYear').textContent = year;
+      const activeYearEl = document.getElementById('activeYearDisplay');
+      const footerYearEl = document.getElementById('footerYear');
+      const misYearEl = document.getElementById('misYear');
+      if (activeYearEl) activeYearEl.textContent = year;
+      if (footerYearEl) footerYearEl.textContent = year;
+      if (misYearEl) misYearEl.textContent = year;
+      syncFixedHeaderPinAndSpacer();
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      document.getElementById('karnatakaEmblemFooter').innerHTML = buildKarnatakaEmblemSvg();
-      document.getElementById('karnatakaEmblemPrint').innerHTML = buildKarnatakaEmblemSvg();
-      document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
+      enforceExactSchoolIdentity();
+      const emblemFooter = document.getElementById('karnatakaEmblemFooter');
+      const emblemPrint = document.getElementById('karnatakaEmblemPrint');
+      if (emblemFooter) emblemFooter.innerHTML = buildKarnatakaEmblemSvg();
+      if (emblemPrint) emblemPrint.innerHTML = buildKarnatakaEmblemSvg();
+
+      const uploadDateEl = document.getElementById('uploadDate');
+      if (uploadDateEl) uploadDateEl.value = new Date().toISOString().slice(0, 10);
 
       bindHeaderPinning();
       bindDragAndDrop();
+      bindLightboxSwipe();
 
       await ensureDefaultPin();
       await openIdb();
@@ -1328,7 +1456,7 @@
       updateAdminUi();
       renderAll();
       syncFixedHeaderPinAndSpacer();
-      syncHeroAutoTimer(true);
+      startHeroAutoplayEngine();
     });
   </script>
 </body>
