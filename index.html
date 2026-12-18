@@ -42,13 +42,13 @@
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     }
 
-    /* Fixed bilingual top bar */
+    /* Fixed bilingual top bar (sandbox/iframe-safe highest z-index) */
     .fixed-school-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 99999;
+      z-index: 2147483647;
       will-change: transform;
       backface-visibility: hidden;
     }
@@ -154,14 +154,6 @@
     }
 
     /* Hide the Uploaded Activities Showcase card on the main portal view */
-    #uploadedStripWrap,
-    #uploadedActivitiesShowcase,
-    .uploaded-activities-showcase,
-    section:has(> div > h3),
-    div:has(> div > h3) {
-      /* Guarded safely below with explicit selector */
-    }
-
     #uploadedStripWrap,
     #uploadedActivitiesShowcase,
     .uploaded-activities-showcase {
@@ -326,9 +318,9 @@
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-xs font-bold uppercase text-slate-500">Address</p>
-              <p class="text-sm font-semibold text-slate-900 truncate">GHPS Karlakoppa, Badami Taluk, Bagalkot</p>
+              <p class="text-sm font-semibold text-slate-900 truncate">GHPS Karlakoppa, Badami Taluk, Bagalkote</p>
             </div>
-            <button type="button" onclick="copyText('GHPS Karlakoppa, Badami Taluk, Bagalkot, Karnataka')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold shrink-0">Copy</button>
+            <button type="button" onclick="copyText('GHPS Karlakoppa, Badami Taluk, Bagalkote, Karnataka')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold shrink-0">Copy</button>
           </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -355,12 +347,12 @@
       <div class="flex items-center gap-3.5">
         <div id="karnatakaEmblemFooter" class="w-12 h-12 shrink-0"></div>
         <div>
-          <p class="font-kannada-display font-bold text-white text-base">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</p>
-          <p class="text-xs text-slate-400">GHPS Karlakoppa • Badami Taluk, Bagalkot District</p>
+          <p data-school-name-kn lang="kn" class="font-kannada-display font-bold text-white text-base">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</p>
+          <p class="text-xs text-slate-400"><span data-school-name-en lang="en">GHPS Karlakoppa</span> • Badami Taluk, Bagalkote District</p>
         </div>
       </div>
       <div class="text-xs text-slate-400 flex flex-wrap items-center gap-3">
-        <span>Offline-First IndexedDB Portal • Academic Year <span id="footerYear">2026-27</span></span>
+        <span>Offline-First IndexedDB + Sync Portal • Academic Year <span id="footerYear">2026-27</span></span>
         <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-slate-100 hover:bg-white/20 font-semibold transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="3" y="11" width="18" height="11" rx="2" />
@@ -415,7 +407,7 @@
 
   <!-- 6. Hidden-by-Default Admin Console Modal -->
   <div id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" class="fixed inset-0 z-[99999] hidden no-print">
-    <div class="absolute inset-0 bg-slate-950/65 backdrop-blur-xs" onclick="closeAdminModal()"></div>
+    <div class="absolute inset-0 bg-slate-950/65" onclick="closeAdminModal()"></div>
     <div class="relative z-10 h-full flex items-end sm:items-center justify-center p-0 sm:p-6 pointer-events-none">
       <div class="pointer-events-auto w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-2xl">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
@@ -437,7 +429,7 @@
         <!-- PIN Gate -->
         <div id="adminLockedBox" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="text-sm text-slate-700">
-            Enter the 4-digit staff PIN to upload activity photos/videos, replace any of the 15 showcase slide photos, export JSON, or print the A4 MIS sheet. Default PIN: <code class="font-mono font-bold">1234</code>.
+            Enter the 4-digit staff PIN to upload activity photos/videos, replace any of the 15 showcase slide photos, sync cross-device manifests, export JSON, or print the A4 MIS sheet. Default PIN: <code class="font-mono font-bold">1234</code>.
           </div>
           <form onsubmit="event.preventDefault(); unlockAdminWithPin();" class="flex items-center gap-2">
             <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (1234)" class="w-32 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono" />
@@ -455,7 +447,7 @@
               <h3 class="text-sm font-extrabold text-slate-950 uppercase tracking-wide">Activity Photo / Video Uploader</h3>
               <div id="dropZone" class="rounded-2xl border-2 border-dashed border-sky-300 bg-white p-5 text-center cursor-pointer hover:border-sky-600 transition" onclick="document.getElementById('activityFileInput').click()">
                 <p class="text-sm font-bold text-slate-900">Drag &amp; drop activity photo or video here, or tap to choose</p>
-                <p class="text-xs text-slate-500 mt-1">Saved as Blob in IndexedDB with automatic ObjectURL cleanup</p>
+                <p class="text-xs text-slate-500 mt-1">Saved as Blob in IndexedDB + optional Apps Script Drive publish</p>
                 <input id="activityFileInput" type="file" accept="image/*,video/*" class="hidden" onchange="previewSelectedUpload(event)" />
               </div>
 
@@ -467,7 +459,7 @@
 
               <div class="flex flex-wrap items-center gap-3">
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-800 text-white text-sm font-semibold hover:bg-sky-700">
-                  Save to Gallery
+                  Save &amp; Publish
                 </button>
                 <button type="button" onclick="exportPortalJson()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">
                   Export JSON
@@ -498,6 +490,54 @@
               </button>
             </div>
             <div id="adminHeroSlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <!-- Cross-Device Shared Publishing (Google Apps Script + Static Manifest) -->
+          <div class="rounded-2xl bg-sky-50/70 border border-sky-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-sky-950 uppercase tracking-wide">Cross-Device Cloud Sync (Apps Script &amp; Manifest)</h3>
+                <p class="text-xs text-slate-600">Publish photos/videos to a shared Google Drive + Sheets manifest so other devices see uploads automatically. IndexedDB stays active as offline cache.</p>
+              </div>
+              <span id="syncStatusBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-sky-200 text-sky-900">Local Only</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label for="appsScriptUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono" />
+              </div>
+              <div>
+                <label for="staticManifestUrlInput" class="block text-xs font-bold text-slate-700 mb-1">Static Manifest URL (Optional GitHub Pages JSON)</label>
+                <input id="staticManifestUrlInput" type="url" placeholder="./media/manifest.json" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="saveSyncSettingsAndPull()" class="px-4 py-2 rounded-xl bg-sky-800 text-white text-xs font-semibold hover:bg-sky-700">
+                Save &amp; Pull Remote Feed
+              </button>
+              <button type="button" onclick="publishLocalStateToAppsScript()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                Publish Manifest Now
+              </button>
+              <button type="button" onclick="document.getElementById('importJsonInput').click()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-100">
+                Import JSON
+              </button>
+              <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" onchange="importPortalJson(event)" />
+              <button type="button" onclick="toggleAppsScriptCodeBox()" class="px-4 py-2 rounded-xl border border-sky-300 bg-white text-sky-900 text-xs font-semibold hover:bg-sky-100">
+                Copy Code.gs Template
+              </button>
+            </div>
+
+            <div id="appsScriptCodeDrawer" class="hidden rounded-2xl bg-slate-950 text-slate-100 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Google Apps Script (Code.gs) — Drive + Sheets</span>
+                <button type="button" onclick="copyAppsScriptTemplate()" class="px-3 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-500">
+                  Copy Script
+                </button>
+              </div>
+              <pre id="appsScriptCodeText" class="text-[11px] leading-relaxed overflow-x-auto font-mono text-slate-200 max-h-64"></pre>
+            </div>
           </div>
         </div>
       </div>
@@ -535,7 +575,7 @@
         <div id="karnatakaEmblemPrint" class="w-16 h-16"></div>
         <div>
           <h1 class="font-kannada-display text-2xl font-extrabold">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</h1>
-          <p class="text-sm font-semibold">GHPS Karlakoppa • Badami Taluk, Bagalkot District, Karnataka</p>
+          <p class="text-sm font-semibold">GHPS Karlakoppa • Badami Taluk, Bagalkote District, Karnataka</p>
           <p class="text-xs text-slate-600">Official MIS Activity &amp; Media Summary • Academic Year <span id="misYear">2026-27</span></p>
         </div>
       </div>
@@ -562,16 +602,17 @@
     const LS_ACTIVITIES_KEY = 'ghps_karlakoppa_activities_v2';
     const LS_HERO_SLOTS_KEY = 'ghps_karlakoppa_hero_slots_v2';
     const LS_PIN_HASH_KEY = 'ghps_karlakoppa_pin_sha256';
+    const LS_SYNC_CFG_KEY = 'ghps_karlakoppa_sync_cfg_v1';
     const DEFAULT_PIN = '1234';
     const HERO_SLIDE_COUNT = 15;
     const HERO_INTERVAL_MS = 4500;
+    const ACADEMIC_YEAR = '2026-27';
     const SCHOOL_NAME_KN = 'ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ';
     const SCHOOL_NAME_EN = 'GHPS Karlakoppa';
-    const ACADEMIC_YEAR = '2026-27';
 
     let idbDb = null;
     const memoryBlobs = new Map();
-    const objectUrlRegistry = new Map(); // slotOrId -> objectURL
+    const objectUrlRegistry = new Map();
 
     const state = {
       heroIndex: 0,
@@ -585,66 +626,460 @@
       pendingActivityFile: null,
       mutedMap: new Map(),
       lightboxItems: [],
-      lightboxIndex: 0
+      lightboxIndex: 0,
+      syncConfig: {
+        appsScriptUrl: '',
+        staticManifestUrl: ''
+      }
     };
+
+    const APPS_SCRIPT_TEMPLATE = `const FOLDER_ID = 'REPLACE_WITH_GOOGLE_DRIVE_FOLDER_ID';
+const SHEET_NAME = 'GHPS_Portal_Manifest';
+const ADMIN_PIN_SHA256 = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'; // SHA-256 of 1234
+
+function doGet(e) {
+  const manifest = readManifest_();
+  const callback = e && e.parameter && e.parameter.callback;
+  const payload = JSON.stringify({ ok: true, manifest });
+  if (callback && /^[A-Za-z0-9_$.]+$/.test(callback)) {
+    return ContentService
+      .createTextOutput(callback + '(' + payload + ')')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService
+    .createTextOutput(payload)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) || (e && e.parameter && e.parameter.payload) || '{}';
+    const payload = JSON.parse(raw);
+    if (payload.pinHash !== ADMIN_PIN_SHA256) {
+      return jsonResponse_({ ok: false, error: 'Unauthorized PIN' });
+    }
+    if (payload.action === 'uploadMedia' && payload.base64Data) {
+      const folder = DriveApp.getFolderById(FOLDER_ID);
+      const bytes = Utilities.base64Decode(payload.base64Data);
+      const blob = Utilities.newBlob(bytes, payload.mimeType || 'image/jpeg', payload.fileName || ('media_' + Date.now()));
+      const file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      const remoteUrl = 'https://drive.google.com/uc?export=view&id=' + file.getId();
+      return jsonResponse_({ ok: true, url: remoteUrl, fileId: file.getId() });
+    }
+    if (payload.action === 'publishManifest') {
+      writeManifest_(payload.manifest || {});
+      return jsonResponse_({ ok: true });
+    }
+    return jsonResponse_({ ok: false, error: 'Unsupported action' });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
+}
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(['updatedAt', 'json']);
+  }
+  return sh;
+}
+
+function readManifest_() {
+  const sh = getSheet_();
+  const lastRow = sh.getLastRow();
+  if (lastRow < 2) return { heroSlots: [], activities: [] };
+  const raw = sh.getRange(lastRow, 2).getValue();
+  return JSON.parse(raw || '{"heroSlots":[],"activities":[]}');
+}
+
+function writeManifest_(manifest) {
+  const sh = getSheet_();
+  sh.appendRow([new Date().toISOString(), JSON.stringify(manifest)]);
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
 
     function enforceExactSchoolIdentity() {
       document.title = `${SCHOOL_NAME_EN} — ${SCHOOL_NAME_KN}`;
       document.querySelectorAll('[data-school-name-kn]').forEach((el) => {
-        if (el.textContent !== SCHOOL_NAME_KN) el.textContent = SCHOOL_NAME_KN;
+        el.textContent = SCHOOL_NAME_KN;
       });
       document.querySelectorAll('[data-school-name-en]').forEach((el) => {
-        if (el.textContent !== SCHOOL_NAME_EN) el.textContent = SCHOOL_NAME_EN;
+        el.textContent = SCHOOL_NAME_EN;
       });
     }
 
     function buildKarnatakaEmblemSvg() {
       return `
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" aria-label="Karnataka State Emblem">
-          <circle cx="32" cy="32" r="29" stroke="#b91c1c" stroke-width="3" fill="#fef2f2" />
-          <circle cx="32" cy="32" r="22" stroke="#eab308" stroke-width="2" fill="#fffbeb" />
-          <path d="M32 14L36 24H47L38 30L41 41L32 34L23 41L26 30L17 24H28L32 14Z" fill="#b91c1c" />
-          <rect x="18" y="45" width="28" height="5" rx="2.5" fill="#eab308" />
+        <svg viewBox="0 0 64 64" class="w-full h-full" role="img" aria-label="Karnataka Emblem">
+          <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
+          <circle cx="32" cy="32" r="22" fill="none" stroke="#ef4444" stroke-width="2" />
+          <path d="M32 14 L36 26 L49 26 L38 34 L42 46 L32 38 L22 46 L26 34 L15 26 L28 26 Z" fill="#fbbf24" />
         </svg>
       `;
     }
 
-    // Offline Canvas-generated fallback slides so all 15 slides render immediately
-    function createCanvasFallbackDataUrl(label, hueIndex = 0) {
+    function createCanvasFallbackDataUrl(label, index = 0) {
+      const palettes = [
+        ['#0f172a', '#0369a1', '#e0f2fe'],
+        ['#064e3b', '#047857', '#d1fae5'],
+        ['#1e293b', '#334155', '#f1f5f9'],
+        ['#312e81', '#4338ca', '#e0e7ff']
+      ];
+      const [bg1, bg2, fg] = palettes[Math.abs(index) % palettes.length];
       try {
-        const palettes = [
-          ['#0f172a', '#0369a1', '#38bdf8'],
-          ['#1e293b', '#0f766e', '#5eead4'],
-          ['#172554', '#1d4ed8', '#93c5fd'],
-          ['#3f1d1d', '#b91c1c', '#fca5a5']
-        ];
-        const [bg, accent, text] = palettes[hueIndex % palettes.length];
         const canvas = document.createElement('canvas');
         canvas.width = 1280;
         canvas.height = 720;
         const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
         const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        grad.addColorStop(0, bg);
-        grad.addColorStop(1, accent);
+        grad.addColorStop(0, bg1);
+        grad.addColorStop(1, bg2);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
-        ctx.beginPath();
-        ctx.arc(1060, 160, 220, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = fg;
+        ctx.globalAlpha = 0.9;
         ctx.font = '700 44px Inter, sans-serif';
-        ctx.fillText('GHPS Karlakoppa', 72, 130);
-
-        ctx.fillStyle = text;
-        ctx.font = '600 34px Inter, sans-serif';
-        ctx.fillText(String(label || 'School Showcase'), 72, 620);
-
+        ctx.textAlign = 'center';
+        ctx.fillText(SCHOOL_NAME_EN, canvas.width / 2, canvas.height / 2 - 22);
+        ctx.font = '600 28px Inter, sans-serif';
+        ctx.globalAlpha = 0.78;
+        ctx.fillText(String(label || 'GHPS Karlakoppa'), canvas.width / 2, canvas.height / 2 + 34);
         return canvas.toDataURL('image/jpeg', 0.82);
       } catch {
         return '';
+      }
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_SYNC_CFG_KEY) || '{}');
+        state.syncConfig.appsScriptUrl = String(raw.appsScriptUrl || '').trim();
+        state.syncConfig.staticManifestUrl = String(raw.staticManifestUrl || '').trim();
+      } catch {}
+      const gasEl = document.getElementById('appsScriptUrlInput');
+      const manEl = document.getElementById('staticManifestUrlInput');
+      const codeEl = document.getElementById('appsScriptCodeText');
+      if (gasEl) gasEl.value = state.syncConfig.appsScriptUrl;
+      if (manEl) manEl.value = state.syncConfig.staticManifestUrl;
+      if (codeEl) codeEl.textContent = APPS_SCRIPT_TEMPLATE;
+      updateSyncStatusBadge(state.syncConfig.appsScriptUrl || state.syncConfig.staticManifestUrl ? 'Configured' : 'Local Only');
+    }
+
+    function updateSyncStatusBadge(label, tone = 'neutral') {
+      const el = document.getElementById('syncStatusBadge');
+      if (!el) return;
+      el.textContent = label;
+      el.className = tone === 'ok'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 border border-emerald-300 text-emerald-900'
+        : (tone === 'warn'
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 border border-amber-300 text-amber-900'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white border border-sky-200 text-sky-900');
+    }
+
+    function toggleAppsScriptCodeBox() {
+      const box = document.getElementById('appsScriptCodeDrawer');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function copyAppsScriptTemplate() {
+      copyText(APPS_SCRIPT_TEMPLATE);
+      showToast('Copied Code.gs template');
+    }
+
+    function isSafeHttpUrl(url) {
+      if (typeof url !== 'string') return false;
+      const trimmed = url.trim();
+      if (!trimmed) return false;
+      if (trimmed.startsWith('./') || trimmed.startsWith('/')) return true;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function applyRemoteManifest(manifest) {
+      if (!manifest || typeof manifest !== 'object') return false;
+      let changed = false;
+
+      if (Array.isArray(manifest.heroSlots)) {
+        manifest.heroSlots.forEach((remoteSlide) => {
+          const slot = Number(remoteSlide && remoteSlide.slot);
+          const url = String((remoteSlide && remoteSlide.url) || '').trim();
+          if (slot >= 0 && slot < HERO_SLIDE_COUNT && isSafeHttpUrl(url)) {
+            const current = state.heroSlides[slot];
+            if (!current || !current.isCustom) {
+              state.heroSlides[slot] = {
+                ...current,
+                slot,
+                title: remoteSlide.title || `Showcase Slide ${slot + 1}`,
+                src: url,
+                remoteUrl: url,
+                isRemote: true
+              };
+              changed = true;
+            }
+          }
+        });
+      }
+
+      if (Array.isArray(manifest.activities)) {
+        const existingIds = new Set(state.activities.map((a) => a.id));
+        const remoteItems = manifest.activities
+          .filter((item) => item && item.id && isSafeHttpUrl(item.url) && !existingIds.has(item.id))
+          .map((item) => ({
+            id: String(item.id),
+            title: String(item.title || 'Shared Activity'),
+            category: String(item.category || 'Campus Activity'),
+            date: String(item.date || ''),
+            type: item.type === 'video' ? 'video' : 'photo',
+            source: 'remote',
+            remoteUrl: String(item.url).trim(),
+            src: String(item.url).trim()
+          }));
+        if (remoteItems.length) {
+          state.activities = [...remoteItems, ...state.activities];
+          changed = true;
+        }
+      }
+
+      return changed;
+    }
+
+    function fetchJsonpManifest(url, timeoutMs = 6000) {
+      return new Promise((resolve) => {
+        const cbName = `__ghpsManifestCb_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+        const script = document.createElement('script');
+        let settled = false;
+        const cleanup = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => {
+          cleanup();
+          resolve(null);
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data && data.manifest ? data.manifest : data);
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}`;
+        script.async = true;
+        script.onerror = () => {
+          cleanup();
+          resolve(null);
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchSingleManifestSource(url, allowJsonp = false) {
+      if (!isSafeHttpUrl(url)) return null;
+      try {
+        const res = await fetch(url, { cache: 'no-store', redirect: 'follow' });
+        if (res.ok) {
+          const text = await res.text();
+          const trimmed = text.trim();
+          if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+            const parsed = JSON.parse(trimmed);
+            return parsed && parsed.manifest ? parsed.manifest : parsed;
+          }
+        }
+      } catch {}
+
+      if (allowJsonp) {
+        return await fetchJsonpManifest(url);
+      }
+      return null;
+    }
+
+    async function fetchRemoteManifests() {
+      let anyApplied = false;
+      let anySuccess = false;
+
+      if (state.syncConfig.staticManifestUrl) {
+        const staticManifest = await fetchSingleManifestSource(state.syncConfig.staticManifestUrl, false);
+        if (staticManifest) {
+          anySuccess = true;
+          if (applyRemoteManifest(staticManifest)) anyApplied = true;
+        }
+      }
+
+      if (state.syncConfig.appsScriptUrl) {
+        const gasManifest = await fetchSingleManifestSource(state.syncConfig.appsScriptUrl, true);
+        if (gasManifest) {
+          anySuccess = true;
+          if (applyRemoteManifest(gasManifest)) anyApplied = true;
+        }
+      }
+
+      if (anySuccess) {
+        updateSyncStatusBadge(anyApplied ? 'Synced' : 'Up to Date', 'ok');
+      } else if (state.syncConfig.appsScriptUrl || state.syncConfig.staticManifestUrl) {
+        updateSyncStatusBadge('Offline / CORS', 'warn');
+      }
+      return anyApplied;
+    }
+
+    async function saveSyncSettingsAndPull() {
+      const gasEl = document.getElementById('appsScriptUrlInput');
+      const manEl = document.getElementById('staticManifestUrlInput');
+      state.syncConfig.appsScriptUrl = (gasEl && gasEl.value || '').trim();
+      state.syncConfig.staticManifestUrl = (manEl && manEl.value || '').trim();
+      try {
+        localStorage.setItem(LS_SYNC_CFG_KEY, JSON.stringify(state.syncConfig));
+      } catch {}
+      const applied = await fetchRemoteManifests();
+      renderHero();
+      renderGallery();
+      renderAdminHeroSlotsGrid();
+      showToast(applied ? 'Synced remote manifest' : 'Saved sync URLs');
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          resolve(res.includes(',') ? res.split(',')[1] : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function postToAppsScript(payloadObj) {
+      const endpoint = state.syncConfig.appsScriptUrl;
+      if (!isSafeHttpUrl(endpoint)) return { ok: false, error: 'Missing Apps Script URL' };
+
+      const serialized = JSON.stringify(payloadObj);
+
+      // 1. Try text/plain POST (avoids CORS preflight and can read JSON when allowed)
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: serialized
+        });
+        if (res.ok) {
+          const text = await res.text();
+          try {
+            const parsed = JSON.parse(text);
+            if (parsed && typeof parsed === 'object') return parsed;
+          } catch {}
+        }
+      } catch {}
+
+      // 2. Fallback to no-cors POST so Apps Script still receives the write in sandboxed browsers
+      try {
+        await fetch(endpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: serialized
+        });
+        return { ok: true, opaque: true };
+      } catch (err) {
+        return { ok: false, error: String(err) };
+      }
+    }
+
+    async function uploadFileToAppsScript(file, title) {
+      if (!state.syncConfig.appsScriptUrl) return { url: '', status: 'local' };
+      // Guard large video base64 payloads so browser memory stays safe; use Publish Manifest for links
+      if (file.size > 4.5 * 1024 * 1024) {
+        return { url: '', status: 'large-file' };
+      }
+      const pinHash = localStorage.getItem(LS_PIN_HASH_KEY) || await sha256Hex(DEFAULT_PIN);
+      const base64Data = await fileToBase64(file);
+      const resp = await postToAppsScript({
+        action: 'uploadMedia',
+        pinHash,
+        fileName: title || file.name,
+        mimeType: file.type || 'application/octet-stream',
+        base64Data
+      });
+      if (resp && resp.ok && resp.url) {
+        return { url: String(resp.url), status: 'uploaded' };
+      }
+      if (resp && resp.opaque) {
+        return { url: '', status: 'sent-opaque' };
+      }
+      return { url: '', status: 'failed' };
+    }
+
+    async function publishLocalStateToAppsScript() {
+      if (!state.adminUnlocked) return showToast('Unlock Admin first');
+      if (!state.syncConfig.appsScriptUrl) return showToast('Add Google Apps Script Web App URL first');
+
+      const pinHash = localStorage.getItem(LS_PIN_HASH_KEY) || await sha256Hex(DEFAULT_PIN);
+      const manifest = {
+        school: SCHOOL_NAME_EN,
+        academicYear: ACADEMIC_YEAR,
+        publishedAt: new Date().toISOString(),
+        heroSlots: state.heroSlides
+          .filter((s) => s.isCustom || s.remoteUrl)
+          .map((s) => ({
+            slot: s.slot,
+            title: s.title,
+            url: s.remoteUrl || ''
+          })),
+        activities: state.activities
+          .filter((a) => a.source === 'uploaded' || a.source === 'remote')
+          .map((a) => ({
+            id: a.id,
+            title: a.title,
+            category: a.category,
+            date: a.date,
+            type: a.type,
+            url: a.remoteUrl || ''
+          }))
+      };
+
+      const resp = await postToAppsScript({ action: 'publishManifest', pinHash, manifest });
+      if (resp && resp.ok) {
+        updateSyncStatusBadge(resp.opaque ? 'Sent (Verify)' : 'Published', 'ok');
+        showToast(resp.opaque ? 'Sent manifest to Apps Script' : 'Published manifest to Google Sheets');
+      } else {
+        updateSyncStatusBadge('Publish Failed', 'warn');
+        showToast(resp && resp.error ? resp.error : 'Publish failed');
+      }
+    }
+
+    async function importPortalJson(event) {
+      if (!state.adminUnlocked) return showToast('Unlock Admin first');
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        applyRemoteManifest(data);
+        saveActivitiesMeta();
+        renderHero();
+        renderGallery();
+        renderAdminHeroSlotsGrid();
+        showToast('Imported JSON manifest');
+      } catch {
+        showToast('Invalid JSON file');
+      } finally {
+        event.target.value = '';
       }
     }
 
@@ -872,7 +1307,6 @@
       state.heroSlides = buildDefaultHeroSlides();
       state.activities = buildDefaultActivities();
 
-      // Rehydrate 15 hero slots from IndexedDB blobs + metadata
       try {
         const savedSlots = JSON.parse(localStorage.getItem(LS_HERO_SLOTS_KEY) || 'null');
         if (Array.isArray(savedSlots) && savedSlots.length === HERO_SLIDE_COUNT) {
@@ -887,21 +1321,33 @@
                   blobId: meta.blobId,
                   title: meta.title || `Showcase Slide ${i + 1}`,
                   src: setManagedObjectUrl(`hero_slot_${i}`, blob),
+                  remoteUrl: isSafeHttpUrl(meta.remoteUrl) ? meta.remoteUrl : '',
                   isCustom: true
                 };
               }
+            } else if (isSafeHttpUrl(meta.remoteUrl)) {
+              state.heroSlides[i] = {
+                slot: i,
+                id: `hero_slot_${i + 1}`,
+                blobId: null,
+                title: meta.title || `Showcase Slide ${i + 1}`,
+                src: meta.remoteUrl,
+                remoteUrl: meta.remoteUrl,
+                isCustom: false,
+                isRemote: true
+              };
             }
           }
         }
       } catch {}
 
-      // Rehydrate uploaded activities from IndexedDB blobs + metadata
       try {
         const savedActivities = JSON.parse(localStorage.getItem(LS_ACTIVITIES_KEY) || '[]');
         if (Array.isArray(savedActivities) && savedActivities.length) {
           const hydrated = [];
           for (const item of savedActivities) {
-            if (item && item.blobId) {
+            if (!item) continue;
+            if (item.blobId) {
               const blob = await getBlob(item.blobId);
               if (blob) {
                 hydrated.push({
@@ -909,7 +1355,15 @@
                   source: 'uploaded',
                   src: setManagedObjectUrl(`act_${item.id}`, blob)
                 });
+                continue;
               }
+            }
+            if (isSafeHttpUrl(item.remoteUrl)) {
+              hydrated.push({
+                ...item,
+                source: 'remote',
+                src: item.remoteUrl
+              });
             }
           }
           state.activities = [...hydrated, ...state.activities];
@@ -921,6 +1375,7 @@
       const meta = state.heroSlides.map((s, i) => ({
         slot: i,
         blobId: s.isCustom ? s.blobId : null,
+        remoteUrl: s.remoteUrl || '',
         title: s.title || `Showcase Slide ${i + 1}`,
         isCustom: Boolean(s.isCustom && s.blobId)
       }));
@@ -931,7 +1386,7 @@
 
     function saveActivitiesMeta() {
       const meta = state.activities
-        .filter((a) => a.source === 'uploaded')
+        .filter((a) => a.source === 'uploaded' || a.source === 'remote')
         .map(({ src, ...rest }) => rest);
       try {
         localStorage.setItem(LS_ACTIVITIES_KEY, JSON.stringify(meta));
@@ -973,12 +1428,21 @@
       await saveBlob(blobId, file);
       const url = setManagedObjectUrl(`hero_slot_${slot}`, file);
 
+      let remoteUrl = '';
+      let uploadStatus = 'local';
+      try {
+        const res = await uploadFileToAppsScript(file, `hero_slot_${slot + 1}_${file.name}`);
+        remoteUrl = res.url || '';
+        uploadStatus = res.status;
+      } catch {}
+
       state.heroSlides[slot] = {
         slot,
         id: `hero_slot_${slot + 1}`,
         blobId,
         title: file.name || `Showcase Slide ${slot + 1}`,
         src: url,
+        remoteUrl,
         isCustom: true
       };
 
@@ -986,7 +1450,14 @@
       goToHeroSlide(slot);
       renderHero();
       renderAdminHeroSlotsGrid();
-      showToast(`Slot ${slot + 1} updated & saved`);
+      if (remoteUrl) {
+        await publishLocalStateToAppsScript();
+        showToast(`Slot ${slot + 1} saved & published`);
+      } else if (uploadStatus === 'sent-opaque') {
+        showToast(`Slot ${slot + 1} saved locally & sent to Apps Script`);
+      } else {
+        showToast(`Slot ${slot + 1} saved locally (add Apps Script URL for other devices)`);
+      }
     }
 
     async function resetHeroSlide(slotIndex) {
@@ -1002,6 +1473,7 @@
         slot,
         id: `hero_slot_${slot + 1}`,
         blobId: null,
+        remoteUrl: '',
         title: `Showcase Slide ${slot + 1}`,
         src: createCanvasFallbackDataUrl(`Showcase Slide ${slot + 1} • Badami Taluk`, slot),
         isCustom: false
@@ -1028,7 +1500,9 @@
         const fallback = createCanvasFallbackDataUrl(`Slide ${i + 1}`, i);
         const badge = slide.isCustom
           ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-900">Custom Blob</span>'
-          : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700">Default</span>';
+          : (slide.isRemote
+            ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-900">Shared</span>'
+            : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700">Default</span>');
         return `
           <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
@@ -1166,7 +1640,7 @@
     function getFilteredActivities() {
       if (state.mediaFilter === 'photo') return state.activities.filter((a) => a.type === 'photo');
       if (state.mediaFilter === 'video') return state.activities.filter((a) => a.type === 'video');
-      if (state.mediaFilter === 'uploaded') return state.activities.filter((a) => a.source === 'uploaded');
+      if (state.mediaFilter === 'uploaded') return state.activities.filter((a) => a.source === 'uploaded' || a.source === 'remote');
       return state.activities;
     }
 
@@ -1177,11 +1651,9 @@
       const badge = document.getElementById('uploadedCountBadge');
       if (!grid) return;
 
-      const uploaded = state.activities.filter((a) => a.source === 'uploaded');
+      const uploaded = state.activities.filter((a) => a.source === 'uploaded' || a.source === 'remote');
       if (badge) badge.textContent = String(uploaded.length);
 
-      // Keep Uploaded Activities Showcase hidden on the main portal view;
-      // underlying uploaded records remain in state.activities / IndexedDB for Lightbox & Admin.
       if (stripWrap) {
         stripWrap.classList.add('hidden');
         stripWrap.setAttribute('aria-hidden', 'true');
@@ -1199,7 +1671,7 @@
       grid.innerHTML = items.map((item, idx) => {
         const fallback = createCanvasFallbackDataUrl(item.title, idx);
         const isMuted = state.mutedMap.get(item.id) !== false;
-        const canDelete = state.adminUnlocked && item.source === 'uploaded';
+        const canDelete = state.adminUnlocked && (item.source === 'uploaded' || item.source === 'remote');
         return `
           <article class="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col shadow-sm">
             <div class="relative aspect-video bg-slate-950 cursor-pointer overflow-hidden" onclick="openLightboxById('${escapeAttr(item.id)}')">
@@ -1304,7 +1776,15 @@
       const blobId = `act_blob_${Date.now()}`;
       const type = file.type.startsWith('video/') ? 'video' : 'photo';
       await saveBlob(blobId, file);
-      const src = setManagedObjectUrl(`act_${id}`, file);
+      const localSrc = setManagedObjectUrl(`act_${id}`, file);
+
+      let remoteUrl = '';
+      let uploadStatus = 'local';
+      try {
+        const res = await uploadFileToAppsScript(file, file.name);
+        remoteUrl = res.url || '';
+        uploadStatus = res.status;
+      } catch {}
 
       const item = {
         id,
@@ -1314,7 +1794,8 @@
         date: document.getElementById('uploadDate').value || new Date().toISOString().slice(0, 10),
         type,
         source: 'uploaded',
-        src
+        remoteUrl,
+        src: localSrc
       };
 
       state.activities.unshift(item);
@@ -1323,7 +1804,17 @@
       document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
       setPendingActivityFile(null);
       renderGallery();
-      showToast('Activity saved to IndexedDB');
+
+      if (remoteUrl) {
+        await publishLocalStateToAppsScript();
+        showToast('Saved locally & published to Drive/Sheets');
+      } else if (uploadStatus === 'large-file') {
+        showToast('Saved locally (file >4.5MB: use Export JSON or static manifest)');
+      } else if (uploadStatus === 'sent-opaque') {
+        showToast('Saved locally & sent to Apps Script');
+      } else {
+        showToast('Saved locally (configure Apps Script URL for other devices)');
+      }
     }
 
     function exportPortalJson() {
@@ -1353,7 +1844,7 @@
     }
 
     function playAllUploadedInLightbox() {
-      const uploaded = state.activities.filter((a) => a.source === 'uploaded');
+      const uploaded = state.activities.filter((a) => a.source === 'uploaded' || a.source === 'remote');
       if (!uploaded.length) return showToast('No uploaded activities yet');
       openLightboxWithList(uploaded, 0);
     }
@@ -1469,7 +1960,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function escapeHtml(s) {
@@ -1557,6 +2048,8 @@
       await ensureDefaultPinHash();
       await openIdb();
       await loadPersistedState();
+      loadSyncConfig();
+      await fetchRemoteManifests();
       updateAdminUi();
       renderHero();
       renderGallery();
