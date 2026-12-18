@@ -386,6 +386,13 @@
       </div>
 
       <div id="albumJumpBar" class="hidden scroll-fade-x flex items-center gap-2 overflow-x-auto px-2 py-1"></div>
+      <div id="uploadVisibilityBanner" class="hidden rounded-2xl border border-amber-300 bg-marigold-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <p id="uploadVisibilityText" class="text-xs sm:text-sm font-semibold text-amber-950"></p>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="focusLastUploadedItem()" class="touch-target rounded-xl bg-pine-900 text-white px-3.5 py-1.5 text-xs font-bold cursor-pointer">Show Uploaded Item</button>
+          <button type="button" onclick="document.getElementById('uploadVisibilityBanner').classList.add('hidden')" class="touch-target rounded-xl border border-amber-300 bg-white text-amber-950 px-3 py-1.5 text-xs font-semibold cursor-pointer">Dismiss</button>
+        </div>
+      </div>
       <div id="galleryAlbums" class="space-y-6"></div>
       <div id="galleryGrid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
       <div id="emptyGallery" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center">
@@ -552,6 +559,7 @@
       PIN_HASH: 'ghps_karlakoppa_pin_hash_v1',
       SCRIPT_URL: 'ghps_karlakoppa_apps_script_url_v1'
     };
+    const IDB_CONFIG = { DB_NAME: 'ghps_karlakoppa_media_db', STORE: 'media_blobs', VERSION: 1 };
     const DEFAULT_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'; // SHA-256 of "1234"
 
     function makeArtworkDataUrl(title, subtitle, bg1, bg2, accent) {
@@ -595,19 +603,128 @@
     let slideshowTimer = null;
     let canvasVideoFrame = null;
     let selectedUploadFiles = [];
+    let lastUploadedItemId = null;
+    let idbInstance = null;
     const collapsedAlbums = new Set();
 
-    function showToast(msg, tone = 'info') {
-      const el = document.getElementById('toastBanner');
-      el.className = 'fixed bottom-20 md:bottom-5 right-4 left-4 sm:left-auto z-50 max-w-sm rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg border no-print ' + (
-        tone === 'error' ? 'bg-red-50 text-red-900 border-red-300' :
-        tone === 'success' ? 'bg-pine-50 text-pine-900 border-pine-300' :
-        'bg-white text-stone-900 border-stone-300'
-      );
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    function normalizeStatus(status) {
+      const s = String(status || 'pending').trim().toLowerCase();
+      if (s === 'approved') return 'approved';
+      if (s === 'rejected') return 'rejected';
+      return 'pending';
+    }
+
+    function formatStatusLabel(status) {
+      const s = normalizeStatus(status);
+      if (s === 'approved') return 'Approved';
+      if (s === 'rejected') return 'Rejected';
+      return 'Pending';
+    }
+
+    function extractDriveId(url) {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch) return fileMatch[1];
+      const openMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (openMatch && trimmed.includes('drive.google.com')) return openMatch[1];
+      return '';
+    }
+
+    function buildMediaCandidates(rawSrc, fallbackTitle, fallbackSub) {
+      const fallback = makeArtworkDataUrl(fallbackTitle || 'GHPS Karlakoppa', fallbackSub || 'Media Preview', '#1b4332', '#2d6a4f', '#fbbf24');
+      if (!rawSrc || typeof rawSrc !== 'string') return [fallback];
+      const trimmed = rawSrc.trim();
+      if (trimmed.startsWith('data:image/') || trimmed.startsWith('blob:')) return [trimmed, fallback];
+      const driveId = extractDriveId(trimmed);
+      if (driveId) {
+        return [
+          `https://lh3.googleusercontent.com/d/${driveId}`,
+          `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
+          fallback
+        ];
+      }
+      if (/^https?:\/\//i.test(trimmed)) return [trimmed, fallback];
+      return [fallback];
+    }
+
+    function getResolvedMediaSrc(item, isVideoPoster = false) {
+      const raw = isVideoPoster ? (item.poster || item.src) : (item.src || item.poster);
+      const candidates = buildMediaCandidates(raw, item.event, item.caption);
+      return candidates[0];
+    }
+
+    function handleImageFallback(imgEl, rawSrc, title, subtitle) {
+      const candidates = buildMediaCandidates(rawSrc, title, subtitle);
+      const step = Number(imgEl.dataset.fallbackStep || '0') + 1;
+      if (step < candidates.length) {
+        imgEl.dataset.fallbackStep = String(step);
+        imgEl.src = candidates[step];
+        return;
+      }
+      if (!imgEl.dataset.errorReported) {
+        imgEl.dataset.errorReported = '1';
+        showToast(`Could not load photo for "${title || 'item'}". Showing fallback.`, 'error');
+      }
+    }
+
+    function openMediaDb() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        if (idbInstance) return resolve(idbInstance);
+        try {
+          const req = indexedDB.open(IDB_CONFIG.DB_NAME, IDB_CONFIG.VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_CONFIG.STORE)) {
+              db.createObjectStore(IDB_CONFIG.STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => { idbInstance = req.result; resolve(idbInstance); };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbPutRecord(record) {
+      const db = await openMediaDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_CONFIG.STORE, 'readwrite');
+          tx.objectStore(IDB_CONFIG.STORE).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    async function idbGetAllRecords() {
+      const db = await openMediaDb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_CONFIG.STORE, 'readonly');
+          const req = tx.objectStore(IDB_CONFIG.STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch {
+          resolve([]);
+        }
+      });
+    }
+
+    async function idbClearRecords() {
+      const db = await openMediaDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_CONFIG.STORE, 'readwrite');
+        tx.objectStore(IDB_CONFIG.STORE).clear();
+      } catch {}
     }
 
     async function sha256Hex(text) {
@@ -616,20 +733,62 @@
     }
 
     function loadMedia() {
+      let localList = [];
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.MEDIA);
-        mediaItems = raw ? JSON.parse(raw) : structuredClone(DEMO_MEDIA);
+        localList = raw ? JSON.parse(raw) : structuredClone(DEMO_MEDIA);
       } catch {
-        mediaItems = structuredClone(DEMO_MEDIA);
+        localList = structuredClone(DEMO_MEDIA);
       }
+      mediaItems = (Array.isArray(localList) ? localList : structuredClone(DEMO_MEDIA)).map((it) => ({
+        ...it,
+        status: normalizeStatus(it.status)
+      }));
+
+      openMediaDb().then(async () => {
+        const idbRecords = await idbGetAllRecords();
+        if (!idbRecords.length) return;
+        const map = new Map(mediaItems.map((m) => [m.id, m]));
+        idbRecords.forEach((rec) => {
+          const existing = map.get(rec.id) || {};
+          map.set(rec.id, {
+            ...existing,
+            ...rec,
+            status: normalizeStatus(rec.status || existing.status),
+            src: rec.src || existing.src || '',
+            poster: rec.poster || existing.poster || ''
+          });
+        });
+        mediaItems = Array.from(map.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        updatePendingBadge();
+        renderGallery();
+        renderPrintLog();
+      });
     }
 
     function saveMedia() {
-      try { localStorage.setItem(STORAGE_KEYS.MEDIA, JSON.stringify(mediaItems)); } catch {}
+      const lightweightIndex = mediaItems.map((item) => {
+        const isHeavyData = typeof item.src === 'string' && item.src.startsWith('data:');
+        const isHeavyPoster = typeof item.poster === 'string' && item.poster.startsWith('data:');
+        return {
+          ...item,
+          status: normalizeStatus(item.status),
+          src: isHeavyData ? '' : (item.src || ''),
+          poster: isHeavyPoster ? '' : (item.poster || '')
+        };
+      });
+      try {
+        localStorage.setItem(STORAGE_KEYS.MEDIA, JSON.stringify(lightweightIndex));
+      } catch {
+        // Ignore localStorage quota errors; IndexedDB holds full media records
+      }
     }
 
-    function resetDemoData() {
-      mediaItems = structuredClone(DEMO_MEDIA);
+    async function resetDemoData() {
+      await idbClearRecords();
+      lastUploadedItemId = null;
+      document.getElementById('uploadVisibilityBanner').classList.add('hidden');
+      mediaItems = structuredClone(DEMO_MEDIA).map((it) => ({ ...it, status: normalizeStatus(it.status) }));
       saveMedia();
       renderGallery();
       renderPrintLog();
@@ -641,14 +800,33 @@
     function renderHero() {
       const stage = document.getElementById('heroStage');
       const ind = document.getElementById('heroIndicators');
-      stage.innerHTML = HERO_SLIDES.map((s, i) => `
-        <img src="${s.src}" alt="${s.title}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === heroIndex ? 'opacity-100' : 'opacity-0'} ${kenBurnsEnabled && i === heroIndex ? 'ken-burns-active' : ''}" />
+      const approvedPhotos = mediaItems.filter((m) => normalizeStatus(m.status) === 'approved' && m.type === 'image');
+      const latestUploadPhoto = lastUploadedItemId ? approvedPhotos.find((m) => m.id === lastUploadedItemId) : null;
+      const slides = HERO_SLIDES.map((s, idx) => {
+        if (idx === 0 && latestUploadPhoto) {
+          return {
+            title: latestUploadPhoto.caption || s.title,
+            tag: `${latestUploadPhoto.year} · ${latestUploadPhoto.event}`,
+            caption: `Featured campus photo · ${latestUploadPhoto.classGroup} (${latestUploadPhoto.date})`,
+            src: getResolvedMediaSrc(latestUploadPhoto, false),
+            rawSrc: latestUploadPhoto.src
+          };
+        }
+        return { ...s, rawSrc: s.src };
+      });
+      if (heroIndex >= slides.length) heroIndex = 0;
+
+      stage.innerHTML = slides.map((s, i) => `
+        <img src="${s.src}" alt="${s.title}"
+             data-raw-src="${encodeURIComponent(s.rawSrc || s.src)}"
+             onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${s.title.replace(/'/g, "\\'")}', '${s.tag.replace(/'/g, "\\'")}')"
+             class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === heroIndex ? 'opacity-100' : 'opacity-0'} ${kenBurnsEnabled && i === heroIndex ? 'ken-burns-active' : ''}" />
       `).join('');
-      const slide = HERO_SLIDES[heroIndex];
+      const slide = slides[heroIndex];
       document.getElementById('heroSlideTitle').textContent = slide.title;
       document.getElementById('heroSlideTag').textContent = slide.tag;
       document.getElementById('heroSlideCaption').textContent = slide.caption;
-      ind.innerHTML = HERO_SLIDES.map((_, i) => `
+      ind.innerHTML = slides.map((_, i) => `
         <button type="button" onclick="goHeroSlide(${i})" aria-label="Slide ${i + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${i === heroIndex ? 'w-7 bg-marigold-400' : 'w-2.5 bg-white/50'}"></button>
       `).join('');
     }
@@ -683,7 +861,7 @@
     function closeMobileMoreSheet() { document.getElementById('mobileMoreSheet').classList.add('hidden'); }
 
     function syncMobileAuthSheet() {
-      const pending = mediaItems.filter((i) => i.status === 'Pending').length;
+      const pending = mediaItems.filter((i) => normalizeStatus(i.status) === 'pending').length;
       document.getElementById('mobilePendingDot').classList.toggle('hidden', !(isAdminUnlocked && pending > 0));
       document.getElementById('bottomNavPendingDot').classList.toggle('hidden', !(isAdminUnlocked && pending > 0));
       document.getElementById('mobilePendingBadge').textContent = String(pending);
@@ -747,7 +925,7 @@
     }
 
     function updatePendingBadge() {
-      const c = mediaItems.filter((i) => i.status === 'Pending').length;
+      const c = mediaItems.filter((i) => normalizeStatus(i.status) === 'pending').length;
       document.getElementById('pendingBadge').textContent = String(c);
       syncMobileAuthSheet();
     }
@@ -822,9 +1000,11 @@
         const item = {
           id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           year, event: eventName, classGroup, type: isVideo ? 'video' : 'image',
-          date, caption, status: 'Pending', src, poster
+          date, caption, status: 'pending', src, poster
         };
         mediaItems.unshift(item);
+        lastUploadedItemId = item.id;
+        await idbPutRecord(item);
 
         const scriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
         if (scriptUrl) {
@@ -832,6 +1012,104 @@
             await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'upload', item }) });
           } catch {}
         }
+      }
+
+      saveMedia();
+      updatePendingBadge();
+      renderPrintLog();
+      showUploadVisibilityBanner(mediaItems[0]);
+      e.target.reset();
+      document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
+      selectedUploadFiles = [];
+      document.getElementById('selectedFilesPreview').innerHTML = '';
+      statusEl.textContent = '';
+      showToast('Uploaded to Moderation Queue. Approve it to publish in the gallery.', 'success');
+    }
+
+    function showUploadVisibilityBanner(item) {
+      if (!item) return;
+      const banner = document.getElementById('uploadVisibilityBanner');
+      const text = document.getElementById('uploadVisibilityText');
+      text.textContent = `Uploaded "${item.caption}" (${item.event} · AY ${item.year} · ${formatStatusLabel(item.status)}).`;
+      banner.classList.remove('hidden');
+    }
+
+    function focusLastUploadedItem() {
+      const item = mediaItems.find((m) => m.id === lastUploadedItemId) || mediaItems[0];
+      if (!item) return;
+      if (normalizeStatus(item.status) !== 'approved') {
+        item.status = 'approved';
+        idbPutRecord(item);
+        saveMedia();
+        updatePendingBadge();
+        showToast('Approved and published uploaded item.', 'success');
+      }
+      syncYearSelectors(item.year || '2026-27');
+      document.getElementById('classFilter').value = 'all';
+      document.getElementById('typeFilter').value = 'all';
+      document.getElementById('eventFilter').value = 'all';
+      document.getElementById('searchInput').value = '';
+      collapsedAlbums.delete(item.event);
+      renderHero();
+      renderGallery();
+      renderPrintLog();
+      document.getElementById('uploadVisibilityBanner').classList.add('hidden');
+      openLightboxById(item.id);
+    }
+
+    // Moderation Queue
+    function openModerationModal() {
+      if (!isAdminUnlocked) return;
+      renderModerationList();
+      document.getElementById('moderationModal').classList.remove('hidden');
+    }
+    function closeModerationModal() { document.getElementById('moderationModal').classList.add('hidden'); }
+
+    function renderModerationList() {
+      const box = document.getElementById('moderationList');
+      const rows = mediaItems.filter((i) => normalizeStatus(i.status) === 'pending');
+      if (!rows.length) {
+        box.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">No pending uploads.</p>';
+        return;
+      }
+      box.innerHTML = rows.map((item) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200 bg-paper">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${getResolvedMediaSrc(item, item.type === 'video')}" alt="${item.caption}"
+                 data-raw-src="${encodeURIComponent(item.type === 'video' ? (item.poster || item.src) : item.src)}"
+                 onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${item.event.replace(/'/g, "\\'")}', '${item.caption.replace(/'/g, "\\'")}')"
+                 class="w-16 h-12 rounded-lg object-cover bg-stone-900 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-marigold-700">${item.event} · ${item.classGroup} · ${item.date}</p>
+              <p class="text-sm font-semibold text-stone-900 truncate">${item.caption}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="moderateItem('${item.id}','approved')" class="touch-target rounded-lg bg-pine-900 text-white text-xs font-bold px-3.5 cursor-pointer">Approve</button>
+            <button type="button" onclick="moderateItem('${item.id}','rejected')" class="touch-target rounded-lg bg-red-600 text-white text-xs font-bold px-3.5 cursor-pointer">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function moderateItem(id, status) {
+      const item = mediaItems.find((i) => i.id === id);
+      if (!item) return;
+      item.status = normalizeStatus(status);
+      if (item.status === 'approved') lastUploadedItemId = item.id;
+      await idbPutRecord(item);
+      saveMedia();
+      updatePendingBadge();
+      renderModerationList();
+      renderHero();
+      renderGallery();
+      renderPrintLog();
+      if (item.status === 'approved') {
+        syncYearSelectors(item.year || '2026-27');
+        showUploadVisibilityBanner(item);
+      }
+      showToast(`Item marked ${formatStatusLabel(item.status)}.`, 'success');
+    }
       }
 
       saveMedia();
@@ -908,7 +1186,7 @@
       const type = document.getElementById('typeFilter').value;
       const ev = document.getElementById('eventFilter').value;
       return mediaItems.filter((i) => {
-        if (i.status !== 'Approved') return false;
+        if (normalizeStatus(i.status) !== 'approved') return false;
         if (i.year !== year) return false;
         if (cls !== 'all' && i.classGroup !== cls) return false;
         if (type !== 'all' && i.type !== type) return false;
@@ -919,13 +1197,17 @@
     }
 
     function cardMarkup(item, index, list) {
-      const thumb = item.type === 'video' ? (item.poster || makeArtworkDataUrl(item.event, 'Video', '#1b4332', '#0f172a', '#fbbf24')) : item.src;
+      const rawThumb = item.type === 'video' ? (item.poster || item.src) : item.src;
+      const thumb = getResolvedMediaSrc(item, item.type === 'video');
       const motionCls = kenBurnsEnabled ? 'ken-burns-active' : '';
       return `
         <article onclick="openLightboxById('${item.id}')" style="--stagger:${Math.min(index * 45, 320)}ms"
                  class="card-enter media-card group bg-white rounded-2xl border border-stone-200/90 overflow-hidden cursor-pointer flex flex-col">
           <div class="relative aspect-[16/10] bg-stone-900 overflow-hidden">
-            <img src="${thumb}" alt="${item.caption}" class="w-full h-full object-cover ${motionCls}" />
+            <img src="${thumb}" alt="${item.caption}"
+                 data-raw-src="${encodeURIComponent(rawThumb || '')}"
+                 onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${item.event.replace(/'/g, "\\'")}', '${item.caption.replace(/'/g, "\\'")}')"
+                 class="w-full h-full object-cover ${motionCls}" />
             ${item.type === 'video' ? '<span class="absolute bottom-2.5 right-2.5 rounded-full bg-stone-950/85 text-marigold-400 text-[11px] font-bold px-2.5 py-1">▶ Video</span>' : ''}
           </div>
           <div class="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
@@ -1075,8 +1357,12 @@
         };
         canvasVideoFrame = requestAnimationFrame(draw);
       } else {
-        dl.href = item.src;
-        stage.innerHTML = `<img src="${item.src}" alt="${item.caption}" class="lightbox-fade max-h-[65dvh] max-w-full object-contain rounded-xl ${kenBurnsEnabled ? 'ken-burns-active' : ''}" />`;
+        const resolvedImg = getResolvedMediaSrc(item, false);
+        dl.href = resolvedImg;
+        stage.innerHTML = `<img src="${resolvedImg}" alt="${item.caption}"
+          data-raw-src="${encodeURIComponent(item.src || '')}"
+          onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${item.event.replace(/'/g, "\\'")}', '${item.caption.replace(/'/g, "\\'")}')"
+          class="lightbox-fade max-h-[65dvh] max-w-full object-contain rounded-xl ${kenBurnsEnabled ? 'ken-burns-active' : ''}" />`;
       }
     }
 
@@ -1126,7 +1412,7 @@
       const rows = mediaItems.filter((i) => i.year === year);
       document.getElementById('printMeta').textContent = `Academic Year: ${year} · Total Records: ${rows.length} · Generated: ${new Date().toLocaleDateString()}`;
       document.getElementById('printTableBody').innerHTML = rows.map((r) => `
-        <tr><td>${r.date}</td><td>${r.event}</td><td>${r.classGroup}</td><td>${r.type}</td><td>${r.caption}</td><td>${r.status}</td></tr>
+        <tr><td>${r.date}</td><td>${r.event}</td><td>${r.classGroup}</td><td>${r.type}</td><td>${r.caption}</td><td>${formatStatusLabel(r.status)}</td></tr>
       `).join('');
     }
 
