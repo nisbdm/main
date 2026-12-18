@@ -33,6 +33,7 @@
     :root {
       --ease-astra: cubic-bezier(0.22, 1, 0.36, 1);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --hero-interval: 4500ms;
     }
     html, body {
       max-width: 100%;
@@ -45,6 +46,7 @@
       min-height: 44px;
       min-width: 44px;
     }
+    /* Auto-fit framing for cards, banners, slots, and hero */
     .photo-autofit {
       width: 100%;
       height: 100%;
@@ -52,6 +54,7 @@
       object-position: center 25%;
       display: block;
     }
+    /* Full-frame contain framing for lightbox inspection */
     .photo-autofit-contain {
       width: 100%;
       height: 100%;
@@ -60,6 +63,7 @@
       background-color: #0f172a;
       display: block;
     }
+    /* Ken Burns slow zoom & pan animation */
     @keyframes kenBurnsSlow {
       0% { transform: scale(1) translate3d(0, 0, 0); }
       50% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
@@ -68,6 +72,40 @@
     .ken-burns-active {
       animation: kenBurnsSlow 18s ease-in-out infinite alternate;
       will-change: transform;
+    }
+    /* Slide crossfade & subtle entrance */
+    @keyframes heroSlideEnter {
+      from { opacity: 0; transform: scale(1.02); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .hero-slide-enter {
+      animation: heroSlideEnter 0.65s var(--ease-astra) both;
+    }
+    /* Live progress bar on active hero indicator dot */
+    @keyframes heroDotFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .hero-dot-track {
+      position: relative;
+      width: 2.5rem;
+      height: 0.625rem;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      overflow: hidden;
+    }
+    .hero-dot-fill {
+      height: 100%;
+      width: 100%;
+      background: #0284c7;
+      border-radius: 9999px;
+    }
+    .hero-dot-fill.is-animating {
+      width: 0%;
+      animation: heroDotFill var(--hero-interval) linear forwards;
+    }
+    .hero-dot-fill.is-paused {
+      animation-play-state: paused !important;
     }
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: translateY(10px); }
@@ -154,7 +192,7 @@
       padding-bottom: calc(0.45rem + var(--safe-bottom));
     }
     @media (prefers-reduced-motion: reduce) {
-      .ken-burns-active, .card-enter, .lightbox-fade { animation: none !important; }
+      .ken-burns-active, .hero-slide-enter, .hero-dot-fill.is-animating, .card-enter, .lightbox-fade { animation: none !important; }
       .reveal-ready { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
     #printMisSheet { display: none; }
@@ -220,9 +258,14 @@
 
   <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-12">
 
-    <!-- 1. Hero Main Photo Showcase (Photo-only by default, zero overlapping text) -->
+    <!-- 1. Hero Main Photo Showcase (Auto-animating slideshow + Ken Burns, Photo-only by default) -->
     <section id="showcase" class="space-y-3 no-print" aria-label="Main Campus Photo Showcase">
-      <div class="relative rounded-3xl overflow-hidden border border-slate-200 bg-slate-950 aspect-[16/9] sm:aspect-[21/9] shadow-sm">
+      <div id="heroStageWrap"
+           onmouseenter="setHeroHoverPause(true)"
+           onmouseleave="setHeroHoverPause(false)"
+           ontouchstart="handleHeroTouchStart(event)"
+           ontouchend="handleHeroTouchEnd(event)"
+           class="relative rounded-3xl overflow-hidden border border-slate-200 bg-slate-950 aspect-[16/9] sm:aspect-[21/9] shadow-sm">
         <div id="heroViewport" class="w-full h-full overflow-hidden"></div>
         <div id="heroGradientOverlay" class="hidden pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
         <div id="heroTextOverlay" class="hidden absolute bottom-4 left-4 right-4 text-white">
@@ -232,12 +275,15 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5">
         <div class="flex items-center gap-2">
-          <button type="button" onclick="prevHeroSlide()" aria-label="Previous main photo" class="touch-target rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-bold cursor-pointer">&#8592;</button>
+          <button type="button" onclick="prevHeroSlide(true)" aria-label="Previous main photo" class="touch-target rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-bold cursor-pointer">&#8592;</button>
           <div id="heroDots" class="flex items-center gap-1.5 px-1"></div>
-          <button type="button" onclick="nextHeroSlide()" aria-label="Next main photo" class="touch-target rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-bold cursor-pointer">&#8594;</button>
+          <button type="button" onclick="nextHeroSlide(true)" aria-label="Next main photo" class="touch-target rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-sm font-bold cursor-pointer">&#8594;</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button id="heroAutoPlayBtn" type="button" onclick="toggleHeroAutoPlay()" class="min-h-[38px] px-3 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-xs font-bold text-sky-900 cursor-pointer">
+            Auto-Play: ON
+          </button>
           <button id="heroKenBurnsBtn" type="button" onclick="toggleHeroKenBurns()" class="min-h-[38px] px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-800 cursor-pointer">
             Ken Burns: ON
           </button>
@@ -254,7 +300,10 @@
       <div id="heroQuickUpdaterPanel" class="hidden bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 id="heroUpdaterTitle" class="font-display text-sm font-bold text-slate-900">Update Active Hero Photo</h3>
-          <button type="button" onclick="closeHeroQuickUpdater()" class="text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">Close</button>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="resetActiveHeroSlot()" class="text-xs font-bold text-rose-700 hover:underline cursor-pointer">Reset Slot</button>
+            <button type="button" onclick="closeHeroQuickUpdater()" class="text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">Close</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
@@ -568,8 +617,11 @@
       slots: 'ghps_karlakoppa_slots_v1',
       pinHash: 'ghps_karlakoppa_pin_sha256_v1',
       scriptUrl: 'ghps_karlakoppa_gas_url_v1',
-      viewMode: 'ghps_karlakoppa_view_mode_v1'
+      viewMode: 'ghps_karlakoppa_view_mode_v1',
+      heroAutoPlay: 'ghps_karlakoppa_hero_autoplay_v1'
     };
+
+    const HERO_INTERVAL_MS = 4500;
 
     const SLOT_DEFS = [
       { key: 'hero_1', label: 'Hero Slide 1', title: 'GHPS Karlakoppa Main Campus' },
@@ -585,10 +637,18 @@
 
     let idbDb = null;
     let isAdminUnlocked = false;
-    let pinMode = 'unlock'; // 'unlock' | 'change'
+    let pinMode = 'unlock';
+
+    // Hero slideshow & animation state
     let heroIndex = 0;
     let heroKenBurns = true;
     let heroPhotoOnly = true;
+    let heroAutoPlay = true;
+    let heroHoverPaused = false;
+    let heroTimer = null;
+    let heroCycleNonce = 0;
+    let heroTouchStartX = 0;
+
     let viewMode = 'albums';
     const collapsedAlbums = new Set();
     let lightboxItems = [];
@@ -596,7 +656,7 @@
     let slideshowTimer = null;
     let spotlightTimer = null;
     let spotlightIndex = 0;
-    let spotlightPace = 'normal';
+    const spotlightPace = 'normal';
     let uploadedFileDataUrl = '';
     let heroQuickTargetKey = 'hero_1';
     let touchStartX = 0;
@@ -766,6 +826,7 @@
       document.getElementById('pinErrorText').classList.add('hidden');
       document.getElementById('pinInput').value = '';
       document.getElementById('pinModal').classList.remove('hidden');
+      syncHeroAutoTimer(false);
     }
 
     function openChangePinModal() {
@@ -777,10 +838,12 @@
       document.getElementById('currentPinInput').value = '';
       document.getElementById('pinInput').value = '';
       document.getElementById('pinModal').classList.remove('hidden');
+      syncHeroAutoTimer(false);
     }
 
     function closePinModal() {
       document.getElementById('pinModal').classList.add('hidden');
+      syncHeroAutoTimer(false);
     }
 
     async function submitPinForm(e) {
@@ -860,6 +923,9 @@
       const savedMode = localStorage.getItem(STORAGE_KEYS.viewMode);
       if (['albums', 'masonry', 'timeline', 'spotlight'].includes(savedMode)) viewMode = savedMode;
 
+      const savedAutoPlay = localStorage.getItem(STORAGE_KEYS.heroAutoPlay);
+      if (savedAutoPlay !== null) heroAutoPlay = savedAutoPlay === 'true';
+
       const savedScript = localStorage.getItem(STORAGE_KEYS.scriptUrl);
       if (savedScript) document.getElementById('appsScriptUrlInput').value = savedScript;
 
@@ -924,12 +990,52 @@
       showBanner('Default sample archive restored.');
     }
 
-    // Hero Showcase
+    // Hero Showcase & Reliable Auto-Animation Engine
     function getHeroSlideKeys() {
       return ['hero_1', 'hero_2', 'hero_3'];
     }
 
-    function renderHeroAndBanners() {
+    function isAnyOverlayOpen() {
+      return (
+        !document.getElementById('lightboxModal').classList.contains('hidden') ||
+        !document.getElementById('pinModal').classList.contains('hidden') ||
+        !document.getElementById('mobileDrawerBackdrop').classList.contains('hidden')
+      );
+    }
+
+    function shouldHeroAutoAdvance() {
+      return heroAutoPlay && !heroHoverPaused && !document.hidden && !isAnyOverlayOpen();
+    }
+
+    function clearHeroTimer() {
+      if (heroTimer !== null) {
+        clearInterval(heroTimer);
+        heroTimer = null;
+      }
+    }
+
+    function syncHeroAutoTimer(restartCycle = true) {
+      clearHeroTimer();
+      if (restartCycle) heroCycleNonce += 1;
+      if (shouldHeroAutoAdvance()) {
+        heroTimer = setInterval(() => {
+          if (!shouldHeroAutoAdvance()) return;
+          heroIndex = (heroIndex + 1) % 3;
+          heroCycleNonce += 1;
+          renderHeroAndBanners(false);
+        }, HERO_INTERVAL_MS);
+      }
+      updateHeroDotProgressState();
+    }
+
+    function updateHeroDotProgressState() {
+      const paused = !heroAutoPlay || heroHoverPaused || document.hidden || isAnyOverlayOpen();
+      document.querySelectorAll('.hero-dot-fill').forEach((el) => {
+        el.classList.toggle('is-paused', paused);
+      });
+    }
+
+    function renderHeroAndBanners(restartTimer = true) {
       const keys = getHeroSlideKeys();
       const activeKey = keys[heroIndex % keys.length];
       const activeSlot = slotDataMap.get(activeKey);
@@ -937,18 +1043,30 @@
 
       const stage = document.getElementById('heroViewport');
       const motionCls = heroKenBurns ? 'ken-burns-active' : '';
-      stage.innerHTML = `<img src="${escapeHtml(activeSlot?.src || fallbackHero)}" alt="${escapeHtml(activeKey)}" onerror="this.onerror=null;this.src='${fallbackHero}'" class="lightbox-fade photo-autofit ${motionCls}" />`;
+      stage.innerHTML = `<img src="${escapeHtml(activeSlot?.src || fallbackHero)}" alt="${escapeHtml(activeKey)}" onerror="this.onerror=null;this.src='${fallbackHero}'" class="hero-slide-enter photo-autofit ${motionCls}" />`;
 
+      document.getElementById('heroAutoPlayBtn').textContent = `Auto-Play: ${heroAutoPlay ? 'ON' : 'OFF'}`;
       document.getElementById('heroKenBurnsBtn').textContent = `Ken Burns: ${heroKenBurns ? 'ON' : 'OFF'}`;
       document.getElementById('heroOverlayBtn').textContent = `Caption: ${heroPhotoOnly ? 'OFF' : 'ON'}`;
       document.getElementById('heroGradientOverlay').classList.toggle('hidden', heroPhotoOnly);
       document.getElementById('heroTextOverlay').classList.toggle('hidden', heroPhotoOnly);
       document.getElementById('heroSlideLabel').textContent = SLOT_DEFS.find((d) => d.key === activeKey)?.title || activeKey;
 
-      document.getElementById('heroDots').innerHTML = keys.map((k, idx) => `
-        <button type="button" onclick="goHeroSlide(${idx})" aria-label="Slide ${idx + 1}"
-                class="h-2.5 rounded-full transition-all cursor-pointer ${idx === heroIndex ? 'w-6 bg-sky-600' : 'w-2.5 bg-slate-300'}"></button>
-      `).join('');
+      const paused = !heroAutoPlay || heroHoverPaused || document.hidden || isAnyOverlayOpen();
+      document.getElementById('heroDots').innerHTML = keys.map((k, idx) => {
+        const isActive = idx === heroIndex;
+        if (isActive) {
+          return `
+            <button type="button" onclick="goHeroSlide(${idx})" aria-label="Slide ${idx + 1}" class="hero-dot-track cursor-pointer" title="Slide ${idx + 1}">
+              <span data-cycle="${heroCycleNonce}" class="block hero-dot-fill ${heroAutoPlay ? 'is-animating' : ''} ${paused ? 'is-paused' : ''}"></span>
+            </button>
+          `;
+        }
+        return `
+          <button type="button" onclick="goHeroSlide(${idx})" aria-label="Slide ${idx + 1}"
+                  class="h-2.5 w-2.5 rounded-full bg-slate-300 hover:bg-slate-400 transition-colors cursor-pointer"></button>
+        `;
+      }).join('');
 
       const bindImg = (id, key, label) => {
         const el = document.getElementById(id);
@@ -960,27 +1078,53 @@
       bindImg('visionBannerImg', 'vision_banner', 'Vision Banner');
       bindImg('missionBannerImg', 'mission_banner', 'Mission Banner');
       bindImg('contactCampusImg', 'contact_campus', 'Karlakoppa Campus');
+
+      if (restartTimer) syncHeroAutoTimer(true);
     }
 
-    function prevHeroSlide() {
+    function prevHeroSlide(userTriggered = false) {
       heroIndex = (heroIndex + 2) % 3;
-      renderHeroAndBanners();
+      renderHeroAndBanners(userTriggered);
     }
-    function nextHeroSlide() {
+    function nextHeroSlide(userTriggered = false) {
       heroIndex = (heroIndex + 1) % 3;
-      renderHeroAndBanners();
+      renderHeroAndBanners(userTriggered);
     }
     function goHeroSlide(idx) {
       heroIndex = idx % 3;
-      renderHeroAndBanners();
+      renderHeroAndBanners(true);
+    }
+    function toggleHeroAutoPlay() {
+      heroAutoPlay = !heroAutoPlay;
+      localStorage.setItem(STORAGE_KEYS.heroAutoPlay, String(heroAutoPlay));
+      renderHeroAndBanners(true);
     }
     function toggleHeroKenBurns() {
       heroKenBurns = !heroKenBurns;
-      renderHeroAndBanners();
+      renderHeroAndBanners(false);
     }
     function toggleHeroOverlay() {
       heroPhotoOnly = !heroPhotoOnly;
-      renderHeroAndBanners();
+      renderHeroAndBanners(false);
+    }
+    function setHeroHoverPause(paused) {
+      heroHoverPaused = paused;
+      syncHeroAutoTimer(false);
+    }
+    function handleHeroTouchStart(e) {
+      heroTouchStartX = e.changedTouches?.[0]?.clientX || 0;
+      heroHoverPaused = true;
+      updateHeroDotProgressState();
+    }
+    function handleHeroTouchEnd(e) {
+      const dx = (e.changedTouches?.[0]?.clientX || 0) - heroTouchStartX;
+      heroHoverPaused = false;
+      if (Math.abs(dx) > 42) {
+        if (dx < 0) nextHeroSlide(true);
+        else prevHeroSlide(true);
+      } else {
+        syncHeroAutoTimer(false);
+      }
     }
 
     function openHeroQuickUpdater() {
@@ -989,10 +1133,16 @@
       const def = SLOT_DEFS.find((d) => d.key === heroQuickTargetKey);
       document.getElementById('heroUpdaterTitle').textContent = `Update ${def ? def.label : heroQuickTargetKey}`;
       document.getElementById('heroUrlInput').value = '';
+      document.getElementById('heroFileInput').value = '';
       document.getElementById('heroQuickUpdaterPanel').classList.remove('hidden');
     }
     function closeHeroQuickUpdater() {
       document.getElementById('heroQuickUpdaterPanel').classList.add('hidden');
+    }
+    async function resetActiveHeroSlot() {
+      if (!isAdminUnlocked) return;
+      await resetSingleSlot(heroQuickTargetKey);
+      showBanner(`Reset ${heroQuickTargetKey} to default artwork.`);
     }
     async function handleHeroFileUpload(e) {
       const file = e.target.files?.[0];
@@ -1000,7 +1150,7 @@
       const compressed = await compressImageFile(file);
       slotDataMap.set(heroQuickTargetKey, { key: heroQuickTargetKey, src: compressed });
       await persistAll();
-      renderHeroAndBanners();
+      renderHeroAndBanners(true);
       if (isAdminUnlocked) renderShowcaseSlotsAdmin();
       showBanner('Hero photo updated.');
     }
@@ -1009,7 +1159,7 @@
       if (!url) return;
       slotDataMap.set(heroQuickTargetKey, { key: heroQuickTargetKey, src: url });
       await persistAll();
-      renderHeroAndBanners();
+      renderHeroAndBanners(true);
       if (isAdminUnlocked) renderShowcaseSlotsAdmin();
       showBanner('Hero photo URL applied.');
     }
@@ -1205,10 +1355,12 @@
       lightboxIndex = idx;
       renderLightbox();
       document.getElementById('lightboxModal').classList.remove('hidden');
+      syncHeroAutoTimer(false);
     }
     function closeLightbox() {
       stopSlideshow();
       document.getElementById('lightboxModal').classList.add('hidden');
+      syncHeroAutoTimer(false);
     }
     function prevLightbox() {
       if (!lightboxItems.length) return;
@@ -1347,7 +1499,7 @@
       const compressed = await compressImageFile(file);
       slotDataMap.set(key, { key, src: compressed });
       await persistAll();
-      renderHeroAndBanners();
+      renderHeroAndBanners(true);
       renderShowcaseSlotsAdmin();
       showBanner(`Updated slot ${key}.`);
     }
@@ -1355,9 +1507,11 @@
     async function resetSingleSlot(key) {
       const idx = SLOT_DEFS.findIndex((d) => d.key === key);
       const def = SLOT_DEFS[idx] || { key, label: key };
-      slotDataMap.set(key, { key, src: createOfflineArtworkDataUrl(def.label, 'GHPS Karlakoppa') });
+      const hues = [['#0284c7', '#0f172a'], ['#0f766e', '#0f172a'], ['#b45309', '#0f172a']];
+      const [a, b] = hues[(idx < 0 ? 0 : idx) % hues.length];
+      slotDataMap.set(key, { key, src: createOfflineArtworkDataUrl(def.label, 'GHPS Karlakoppa', a, b) });
       await persistAll();
-      renderHeroAndBanners();
+      renderHeroAndBanners(true);
       renderShowcaseSlotsAdmin();
     }
 
@@ -1366,7 +1520,7 @@
       slotDataMap.clear();
       seedDefaults();
       await persistAll();
-      renderHeroAndBanners();
+      renderHeroAndBanners(true);
       renderShowcaseSlotsAdmin();
       showBanner('All showcase slots reset.');
     }
@@ -1462,19 +1616,34 @@
     // Mobile drawer
     function openMobileDrawer() {
       document.getElementById('mobileDrawerBackdrop').classList.remove('hidden');
+      syncHeroAutoTimer(false);
     }
     function closeMobileDrawer() {
       document.getElementById('mobileDrawerBackdrop').classList.add('hidden');
+      syncHeroAutoTimer(false);
     }
 
     function renderAll() {
-      renderHeroAndBanners();
+      renderHeroAndBanners(false);
       renderGallery();
       if (isAdminUnlocked) {
         renderShowcaseSlotsAdmin();
         renderModerationQueue();
       }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      syncHeroAutoTimer(false);
+    });
+
+    window.addEventListener('beforeprint', () => {
+      clearHeroTimer();
+      updateHeroDotProgressState();
+    });
+
+    window.addEventListener('afterprint', () => {
+      syncHeroAutoTimer(false);
+    });
 
     document.addEventListener('keydown', (e) => {
       if (!document.getElementById('lightboxModal').classList.contains('hidden')) {
@@ -1491,6 +1660,7 @@
       await loadPersistedState();
       updateAdminUi();
       renderAll();
+      syncHeroAutoTimer(true);
     });
   </script>
 </body>
