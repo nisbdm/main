@@ -80,7 +80,7 @@
     }
     @media (hover: hover) {
       .media-card:hover {
-        transform: translateY(-4px) rotateX(1.5deg);
+        transform: translateY(-4px);
         box-shadow: 0 18px 32px -18px rgba(27, 67, 50, 0.35);
       }
     }
@@ -213,7 +213,7 @@
         <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Classes</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">1 – 8</p></div>
         <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Medium</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">Kannada</p></div>
         <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Programs</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">Eco &amp; Sports</p></div>
-        <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Governance</p><p class="font-display text-xl sm:text-2xl font-bold text-pine-900 mt-0.5">SMC Verified</p></div>
+        <div class="bg-white rounded-2xl border border-stone-200/90 px-4 py-3.5"><p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Storage</p><p id="storageStatusLabel" class="font-display text-lg sm:text-xl font-bold text-pine-900 mt-0.5">IndexedDB</p></div>
       </div>
     </section>
 
@@ -254,7 +254,7 @@
         <div class="bg-pine-900 text-white px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-widest text-marigold-400">Admin Session Active</p>
-            <h2 class="font-display text-lg sm:text-xl font-bold">Upload Event Photos &amp; Videos</h2>
+            <h2 class="font-display text-lg sm:text-xl font-bold">Upload Event Photos, Videos &amp; Drive Links</h2>
           </div>
           <button type="button" onclick="lockAdminSession()" class="touch-target rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold cursor-pointer">Lock Session</button>
         </div>
@@ -262,14 +262,19 @@
         <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form id="uploadForm" onsubmit="handleUploadSubmit(event)" class="lg:col-span-2 space-y-4">
             <div id="dropZone" onclick="document.getElementById('mediaFiles').click()"
-                 class="rounded-2xl border-2 border-dashed border-stone-300 hover:border-pine-700 bg-paper/60 p-6 text-center cursor-pointer transition">
+                 class="rounded-2xl border-2 border-dashed border-stone-300 hover:border-pine-700 bg-paper/60 p-5 text-center cursor-pointer transition">
               <input id="mediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple class="hidden" onchange="handleFileSelection(this.files)" />
               <p class="font-display text-base font-bold text-pine-900">Tap to choose photos or videos, or drag &amp; drop</p>
-              <p class="text-xs text-stone-500 mt-1">Photos are compressed client-side (max 1600px, JPEG 0.82). Videos up to 40MB.</p>
+              <p class="text-xs text-stone-500 mt-1">Photos compress to JPEG (max 1600px, q=0.82) &amp; store in IndexedDB. Videos keep Blob/object-URL + canvas poster.</p>
               <div id="selectedFilesPreview" class="mt-3 flex flex-wrap justify-center gap-2 text-xs text-pine-900 font-medium"></div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="driveUrlInput" class="block text-xs font-bold text-stone-700 mb-1">Optional Google Drive / Photo URL</label>
+                <input id="driveUrlInput" type="url" placeholder="https://drive.google.com/file/d/.../view"
+                       class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+              </div>
               <div>
                 <label for="uploadEvent" class="block text-xs font-bold text-stone-700 mb-1">Event / Album</label>
                 <select id="uploadEvent" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
@@ -278,9 +283,12 @@
                   <option>Sports Day</option>
                   <option>Kannada Rajyotsava</option>
                   <option>Cultural Program</option>
-                  <option>Science &amp; Eco Club</option>
+                  <option>Science & Eco Club</option>
                 </select>
               </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="uploadClass" class="block text-xs font-bold text-stone-700 mb-1">Class / Section</label>
                 <select id="uploadClass" class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
@@ -296,27 +304,31 @@
                   <option value="2025-26">2025-26</option>
                 </select>
               </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="uploadCaption" class="block text-xs font-bold text-stone-700 mb-1">Caption</label>
-                <input id="uploadCaption" type="text" required placeholder="e.g., Morning assembly &amp; flag hoisting"
-                       class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
-              </div>
               <div>
                 <label for="uploadDate" class="block text-xs font-bold text-stone-700 mb-1">Event Date</label>
                 <input id="uploadDate" type="date" required class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
               </div>
             </div>
 
-            <label class="flex items-start gap-2.5 text-xs text-stone-700 cursor-pointer">
-              <input id="consentCheck" type="checkbox" required class="mt-0.5 h-4 w-4 rounded border-stone-300 text-pine-700" />
-              <span>Parental / SMC consent confirmed for publishing student photos and videos.</span>
-            </label>
+            <div>
+              <label for="uploadCaption" class="block text-xs font-bold text-stone-700 mb-1">Caption</label>
+              <input id="uploadCaption" type="text" required placeholder="e.g., Morning assembly &amp; flag hoisting"
+                     class="touch-target w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-5">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-pine-900 cursor-pointer">
+                <input id="autoApproveToggle" type="checkbox" checked class="h-4 w-4 rounded border-stone-300 text-pine-700" />
+                <span>Auto-approve admin uploads (publish immediately)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+                <input id="consentCheck" type="checkbox" required class="h-4 w-4 rounded border-stone-300 text-pine-700" />
+                <span>Parental / SMC consent confirmed</span>
+              </label>
+            </div>
 
             <div class="flex flex-wrap items-center gap-3">
-              <button type="submit" class="touch-target rounded-xl bg-pine-900 hover:bg-pine-800 text-white px-5 py-2.5 text-sm font-bold cursor-pointer">Submit to Moderation Queue</button>
+              <button type="submit" class="touch-target rounded-xl bg-pine-900 hover:bg-pine-800 text-white px-5 py-2.5 text-sm font-bold cursor-pointer">Upload &amp; Save</button>
               <span id="uploadStatusText" class="text-xs font-medium text-stone-500"></span>
             </div>
           </form>
@@ -328,7 +340,10 @@
               <input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"
                      class="touch-target w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
             </div>
-            <button type="button" onclick="saveAppsScriptConfig()" class="touch-target w-full rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-xs font-bold py-2.5 cursor-pointer">Save Sync URL</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="saveAppsScriptConfig()" class="touch-target rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-xs font-bold py-2.5 cursor-pointer">Save URL</button>
+              <button type="button" onclick="pushAllToAppsScript()" class="touch-target rounded-xl bg-pine-700 hover:bg-pine-800 text-white text-xs font-bold py-2.5 cursor-pointer">Push Sync</button>
+            </div>
 
             <form onsubmit="handleChangePin(event)" class="pt-3 border-t border-stone-200 space-y-2.5">
               <label for="newAdminPin" class="block text-xs font-bold text-stone-700">Change Staff PIN (4+ digits)</label>
@@ -381,18 +396,11 @@
           <option value="Sports Day">Sports Day</option>
           <option value="Kannada Rajyotsava">Kannada Rajyotsava</option>
           <option value="Cultural Program">Cultural Program</option>
-          <option value="Science & Eco Club">Science &amp; Eco Club</option>
+          <option value="Science & Eco Club">Science & Eco Club</option>
         </select>
       </div>
 
       <div id="albumJumpBar" class="hidden scroll-fade-x flex items-center gap-2 overflow-x-auto px-2 py-1"></div>
-      <div id="uploadVisibilityBanner" class="hidden rounded-2xl border border-amber-300 bg-marigold-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <p id="uploadVisibilityText" class="text-xs sm:text-sm font-semibold text-amber-950"></p>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="focusLastUploadedItem()" class="touch-target rounded-xl bg-pine-900 text-white px-3.5 py-1.5 text-xs font-bold cursor-pointer">Show Uploaded Item</button>
-          <button type="button" onclick="document.getElementById('uploadVisibilityBanner').classList.add('hidden')" class="touch-target rounded-xl border border-amber-300 bg-white text-amber-950 px-3 py-1.5 text-xs font-semibold cursor-pointer">Dismiss</button>
-        </div>
-      </div>
       <div id="galleryAlbums" class="space-y-6"></div>
       <div id="galleryGrid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
       <div id="emptyGallery" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center">
@@ -512,11 +520,11 @@
     </div>
   </div>
 
-  <!-- Moderation Modal -->
+  <!-- Moderation Drawer / Modal -->
   <div id="moderationModal" class="mobile-sheet-backdrop fixed inset-0 z-50 hidden bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
     <div class="mobile-sheet-panel w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-white border border-stone-200 shadow-2xl overflow-hidden">
       <div class="bg-pine-900 text-white px-5 py-4 flex items-center justify-between">
-        <h2 class="font-display text-base font-bold">Moderation Queue</h2>
+        <h2 class="font-display text-base font-bold">Staff Moderation Queue (Pending, Approved, Rejected)</h2>
         <button type="button" onclick="closeModerationModal()" class="touch-target rounded-xl bg-white/10 px-3 text-xs font-semibold cursor-pointer">Close</button>
       </div>
       <div id="moderationList" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
@@ -555,11 +563,11 @@
 
   <script>
     const STORAGE_KEYS = {
-      MEDIA: 'ghps_karlakoppa_media_v3',
+      META: 'ghps_karlakoppa_meta_v4',
       PIN_HASH: 'ghps_karlakoppa_pin_hash_v1',
       SCRIPT_URL: 'ghps_karlakoppa_apps_script_url_v1'
     };
-    const IDB_CONFIG = { DB_NAME: 'ghps_karlakoppa_media_db', STORE: 'media_blobs', VERSION: 1 };
+    const IDB_CONFIG = { DB_NAME: 'ghps_karlakoppa_media_v4', STORE: 'media_records', VERSION: 1 };
     const DEFAULT_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4'; // SHA-256 of "1234"
 
     function makeArtworkDataUrl(title, subtitle, bg1, bg2, accent) {
@@ -583,15 +591,16 @@
     ];
 
     const DEMO_MEDIA = [
-      { id: 'm1', year: '2026-27', event: 'School Reopening', classGroup: 'All School', type: 'image', date: '2026-06-01', caption: 'Welcome arch, textbooks distribution, and first-day assembly.', status: 'Approved', src: makeArtworkDataUrl('School Reopening', 'Welcome Kit & Assembly', '#1b4332', '#40916c', '#fbbf24') },
-      { id: 'm2', year: '2026-27', event: '80th Independence Day', classGroup: 'All School', type: 'image', date: '2026-08-15', caption: 'Flag hoisting, march past, and patriotic songs by students.', status: 'Approved', src: makeArtworkDataUrl('Independence Day', 'Flag Hoisting & Parade', '#1e3a8a', '#1b4332', '#fbbf24') },
-      { id: 'm3', year: '2026-27', event: 'Sports Day', classGroup: 'Class 6-8', type: 'video', date: '2026-10-12', caption: 'Relay highlights & kabaddi finals (offline canvas reel).', status: 'Approved', src: '', poster: makeArtworkDataUrl('Sports Day Reel', 'Relay & Kabaddi Highlights', '#9a3412', '#d97706', '#fef08a') },
-      { id: 'm4', year: '2026-27', event: 'Kannada Rajyotsava', classGroup: 'Class 1-5', type: 'image', date: '2026-11-01', caption: 'Bhuveneshwari tableau and folk dance performances.', status: 'Approved', src: makeArtworkDataUrl('Kannada Rajyotsava', 'Folk Dance & Tableau', '#991b1b', '#d97706', '#fde047') },
-      { id: 'm5', year: '2026-27', event: 'Science & Eco Club', classGroup: 'Class 6-8', type: 'image', date: '2026-11-24', caption: 'Rainwater harvesting model and herbal garden tour.', status: 'Approved', src: makeArtworkDataUrl('Science & Eco Club', 'Models & Herbal Garden', '#065f46', '#0f766e', '#a7f3d0') },
-      { id: 'm6', year: '2026-27', event: 'Cultural Program', classGroup: 'Class 1-5', type: 'video', date: '2026-12-05', caption: 'Annual day choir & storytelling showcase.', status: 'Pending', src: '', poster: makeArtworkDataUrl('Cultural Showcase', 'Pending Moderation Review', '#4c1d95', '#7c3aed', '#ddd6fe') }
+      { id: 'm1', year: '2026-27', event: 'School Reopening', classGroup: 'All School', type: 'image', date: '2026-06-01', caption: 'Welcome arch, textbooks distribution, and first-day assembly.', status: 'approved', src: makeArtworkDataUrl('School Reopening', 'Welcome Kit & Assembly', '#1b4332', '#40916c', '#fbbf24'), poster: '' },
+      { id: 'm2', year: '2026-27', event: '80th Independence Day', classGroup: 'All School', type: 'image', date: '2026-08-15', caption: 'Flag hoisting, march past, and patriotic songs by students.', status: 'approved', src: makeArtworkDataUrl('Independence Day', 'Flag Hoisting & Parade', '#1e3a8a', '#1b4332', '#fbbf24'), poster: '' },
+      { id: 'm3', year: '2026-27', event: 'Sports Day', classGroup: 'Class 6-8', type: 'video', date: '2026-10-12', caption: 'Relay highlights & kabaddi finals (offline canvas reel).', status: 'approved', src: '', poster: makeArtworkDataUrl('Sports Day Reel', 'Relay & Kabaddi Highlights', '#9a3412', '#d97706', '#fef08a') },
+      { id: 'm4', year: '2026-27', event: 'Kannada Rajyotsava', classGroup: 'Class 1-5', type: 'image', date: '2026-11-01', caption: 'Bhuveneshwari tableau and folk dance performances.', status: 'approved', src: makeArtworkDataUrl('Kannada Rajyotsava', 'Folk Dance & Tableau', '#991b1b', '#d97706', '#fde047'), poster: '' },
+      { id: 'm5', year: '2026-27', event: 'Science & Eco Club', classGroup: 'Class 6-8', type: 'image', date: '2026-11-24', caption: 'Rainwater harvesting model and herbal garden tour.', status: 'approved', src: makeArtworkDataUrl('Science & Eco Club', 'Models & Herbal Garden', '#065f46', '#0f766e', '#a7f3d0'), poster: '' },
+      { id: 'm6', year: '2026-27', event: 'Cultural Program', classGroup: 'Class 1-5', type: 'video', date: '2026-12-05', caption: 'Annual day choir & storytelling showcase.', status: 'pending', src: '', poster: makeArtworkDataUrl('Cultural Showcase', 'Pending Moderation Review', '#4c1d95', '#7c3aed', '#ddd6fe') }
     ];
 
-    let mediaItems = [];
+    // Immediate in-memory media registry
+    const mediaRegistry = new Map();
     let isAdminUnlocked = false;
     let viewMode = 'albums';
     let kenBurnsEnabled = true;
@@ -603,8 +612,9 @@
     let slideshowTimer = null;
     let canvasVideoFrame = null;
     let selectedUploadFiles = [];
-    let lastUploadedItemId = null;
-    let idbInstance = null;
+    let lastApprovedPhotoId = null;
+    let idbDb = null;
+    let toastTimer = null;
     const collapsedAlbums = new Set();
 
     function normalizeStatus(status) {
@@ -621,26 +631,42 @@
       return 'Pending';
     }
 
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.className = 'fixed bottom-20 md:bottom-5 right-4 left-4 sm:left-auto z-50 max-w-sm rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg border no-print ' + (
+        type === 'error' ? 'bg-red-900 text-white border-red-700' :
+        type === 'success' ? 'bg-pine-900 text-white border-pine-700' :
+        'bg-stone-900 text-white border-stone-700'
+      );
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
     function extractDriveId(url) {
       if (!url || typeof url !== 'string') return '';
       const trimmed = url.trim();
-      const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (fileMatch) return fileMatch[1];
-      const openMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (openMatch && trimmed.includes('drive.google.com')) return openMatch[1];
+      const m1 = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = trimmed.match(/drive\.google\.com\/(?:open|uc)\?.*[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
       return '';
     }
 
-    function buildMediaCandidates(rawSrc, fallbackTitle, fallbackSub) {
+    function normalizeMediaUrl(rawUrl, fallbackTitle, fallbackSub) {
       const fallback = makeArtworkDataUrl(fallbackTitle || 'GHPS Karlakoppa', fallbackSub || 'Media Preview', '#1b4332', '#2d6a4f', '#fbbf24');
-      if (!rawSrc || typeof rawSrc !== 'string') return [fallback];
-      const trimmed = rawSrc.trim();
-      if (trimmed.startsWith('data:image/') || trimmed.startsWith('blob:')) return [trimmed, fallback];
+      if (!rawUrl || typeof rawUrl !== 'string') return [fallback];
+      const trimmed = rawUrl.trim();
+      if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return [trimmed, fallback];
       const driveId = extractDriveId(trimmed);
       if (driveId) {
         return [
-          `https://lh3.googleusercontent.com/d/${driveId}`,
           `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`,
+          `https://drive.google.com/uc?export=view&id=${driveId}`,
           fallback
         ];
       }
@@ -648,30 +674,20 @@
       return [fallback];
     }
 
-    function getResolvedMediaSrc(item, isVideoPoster = false) {
-      const raw = isVideoPoster ? (item.poster || item.src) : (item.src || item.poster);
-      const candidates = buildMediaCandidates(raw, item.event, item.caption);
-      return candidates[0];
-    }
-
-    function handleImageFallback(imgEl, rawSrc, title, subtitle) {
-      const candidates = buildMediaCandidates(rawSrc, title, subtitle);
-      const step = Number(imgEl.dataset.fallbackStep || '0') + 1;
-      if (step < candidates.length) {
-        imgEl.dataset.fallbackStep = String(step);
-        imgEl.src = candidates[step];
-        return;
-      }
-      if (!imgEl.dataset.errorReported) {
-        imgEl.dataset.errorReported = '1';
-        showToast(`Could not load photo for "${title || 'item'}". Showing fallback.`, 'error');
+    function handleMediaImgError(img, rawSrc, title, sub) {
+      const list = normalizeMediaUrl(rawSrc, title, sub);
+      const step = Number(img.dataset.fbStep || '0') + 1;
+      if (step < list.length) {
+        img.dataset.fbStep = String(step);
+        img.src = list[step];
       }
     }
 
-    function openMediaDb() {
+    // IndexedDB helpers
+    function openIdb() {
       return new Promise((resolve) => {
         if (!('indexedDB' in window)) return resolve(null);
-        if (idbInstance) return resolve(idbInstance);
+        if (idbDb) return resolve(idbDb);
         try {
           const req = indexedDB.open(IDB_CONFIG.DB_NAME, IDB_CONFIG.VERSION);
           req.onupgradeneeded = () => {
@@ -680,46 +696,42 @@
               db.createObjectStore(IDB_CONFIG.STORE, { keyPath: 'id' });
             }
           };
-          req.onsuccess = () => { idbInstance = req.result; resolve(idbInstance); };
+          req.onsuccess = () => { idbDb = req.result; resolve(idbDb); };
           req.onerror = () => resolve(null);
-        } catch {
-          resolve(null);
-        }
+        } catch { resolve(null); }
       });
     }
 
-    async function idbPutRecord(record) {
-      const db = await openMediaDb();
-      if (!db) return false;
+    async function saveRecordToIdb(record) {
+      const db = await openIdb();
+      if (!db) {
+        document.getElementById('storageStatusLabel').textContent = 'Memory';
+        return false;
+      }
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_CONFIG.STORE, 'readwrite');
           tx.objectStore(IDB_CONFIG.STORE).put(record);
-          tx.oncomplete = () => resolve(true);
+          tx.oncomplete = () => {
+            document.getElementById('storageStatusLabel').textContent = 'IndexedDB';
+            resolve(true);
+          };
           tx.onerror = () => resolve(false);
-        } catch {
-          resolve(false);
-        }
+        } catch { resolve(false); }
       });
     }
 
-    async function idbGetAllRecords() {
-      const db = await openMediaDb();
-      if (!db) return [];
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(IDB_CONFIG.STORE, 'readonly');
-          const req = tx.objectStore(IDB_CONFIG.STORE).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
-        } catch {
-          resolve([]);
-        }
-      });
+    async function deleteRecordFromIdb(id) {
+      const db = await openIdb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_CONFIG.STORE, 'readwrite');
+        tx.objectStore(IDB_CONFIG.STORE).delete(id);
+      } catch {}
     }
 
-    async function idbClearRecords() {
-      const db = await openMediaDb();
+    async function clearIdb() {
+      const db = await openIdb();
       if (!db) return;
       try {
         const tx = db.transaction(IDB_CONFIG.STORE, 'readwrite');
@@ -727,89 +739,112 @@
       } catch {}
     }
 
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    async function loadAllRecordsFromIdb() {
+      const db = await openIdb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_CONFIG.STORE, 'readonly');
+          const req = tx.objectStore(IDB_CONFIG.STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch { resolve([]); }
+      });
     }
 
-    function loadMedia() {
-      let localList = [];
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.MEDIA);
-        localList = raw ? JSON.parse(raw) : structuredClone(DEMO_MEDIA);
-      } catch {
-        localList = structuredClone(DEMO_MEDIA);
-      }
-      mediaItems = (Array.isArray(localList) ? localList : structuredClone(DEMO_MEDIA)).map((it) => ({
-        ...it,
-        status: normalizeStatus(it.status)
+    function saveLightweightMetadata() {
+      const meta = Array.from(mediaRegistry.values()).map((item) => ({
+        id: item.id,
+        year: item.year,
+        event: item.event,
+        classGroup: item.classGroup,
+        type: item.type,
+        date: item.date,
+        caption: item.caption,
+        status: normalizeStatus(item.status),
+        src: (item.src && !item.src.startsWith('data:') && !item.src.startsWith('blob:')) ? item.src : '',
+        poster: (item.poster && !item.poster.startsWith('data:') && !item.poster.startsWith('blob:')) ? item.poster : ''
       }));
-
-      openMediaDb().then(async () => {
-        const idbRecords = await idbGetAllRecords();
-        if (!idbRecords.length) return;
-        const map = new Map(mediaItems.map((m) => [m.id, m]));
-        idbRecords.forEach((rec) => {
-          const existing = map.get(rec.id) || {};
-          map.set(rec.id, {
-            ...existing,
-            ...rec,
-            status: normalizeStatus(rec.status || existing.status),
-            src: rec.src || existing.src || '',
-            poster: rec.poster || existing.poster || ''
-          });
-        });
-        mediaItems = Array.from(map.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-        updatePendingBadge();
-        renderGallery();
-        renderPrintLog();
-      });
+      try {
+        localStorage.setItem(STORAGE_KEYS.META, JSON.stringify(meta));
+      } catch {
+        // Quota errors never drop in-memory or IndexedDB records
+      }
     }
 
-    function saveMedia() {
-      const lightweightIndex = mediaItems.map((item) => {
-        const isHeavyData = typeof item.src === 'string' && item.src.startsWith('data:');
-        const isHeavyPoster = typeof item.poster === 'string' && item.poster.startsWith('data:');
-        return {
-          ...item,
-          status: normalizeStatus(item.status),
-          src: isHeavyData ? '' : (item.src || ''),
-          poster: isHeavyPoster ? '' : (item.poster || '')
-        };
-      });
+    function getAllMediaSorted() {
+      return Array.from(mediaRegistry.values()).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    }
+
+    async function initMediaRegistry() {
+      DEMO_MEDIA.forEach((m) => mediaRegistry.set(m.id, { ...m, status: normalizeStatus(m.status) }));
       try {
-        localStorage.setItem(STORAGE_KEYS.MEDIA, JSON.stringify(lightweightIndex));
-      } catch {
-        // Ignore localStorage quota errors; IndexedDB holds full media records
-      }
+        const raw = localStorage.getItem(STORAGE_KEYS.META);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            parsed.forEach((m) => {
+              const prev = mediaRegistry.get(m.id) || {};
+              mediaRegistry.set(m.id, { ...prev, ...m, status: normalizeStatus(m.status) });
+            });
+          }
+        }
+      } catch {}
+
+      const idbRecords = await loadAllRecordsFromIdb();
+      idbRecords.forEach((rec) => {
+        const prev = mediaRegistry.get(rec.id) || {};
+        mediaRegistry.set(rec.id, {
+          ...prev,
+          ...rec,
+          status: normalizeStatus(rec.status || prev.status),
+          src: rec.src || prev.src || '',
+          poster: rec.poster || prev.poster || ''
+        });
+      });
     }
 
     async function resetDemoData() {
-      await idbClearRecords();
-      lastUploadedItemId = null;
-      document.getElementById('uploadVisibilityBanner').classList.add('hidden');
-      mediaItems = structuredClone(DEMO_MEDIA).map((it) => ({ ...it, status: normalizeStatus(it.status) }));
-      saveMedia();
+      await clearIdb();
+      mediaRegistry.clear();
+      DEMO_MEDIA.forEach((m) => mediaRegistry.set(m.id, { ...m, status: normalizeStatus(m.status) }));
+      lastApprovedPhotoId = null;
+      saveLightweightMetadata();
+      refreshAllViews();
+      showToast('Demo archive restored.', 'success');
+    }
+
+    function refreshAllViews() {
+      updatePendingBadge();
+      renderHero();
       renderGallery();
       renderPrintLog();
-      updatePendingBadge();
-      showToast('Demo archive restored.', 'success');
+      if (isAdminUnlocked && !document.getElementById('moderationModal').classList.contains('hidden')) {
+        renderModerationList();
+      }
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
     // Hero Showcase
     function renderHero() {
       const stage = document.getElementById('heroStage');
       const ind = document.getElementById('heroIndicators');
-      const approvedPhotos = mediaItems.filter((m) => normalizeStatus(m.status) === 'approved' && m.type === 'image');
-      const latestUploadPhoto = lastUploadedItemId ? approvedPhotos.find((m) => m.id === lastUploadedItemId) : null;
+      const approvedPhotos = getAllMediaSorted().filter((m) => normalizeStatus(m.status) === 'approved' && m.type === 'image');
+      const featured = lastApprovedPhotoId ? approvedPhotos.find((m) => m.id === lastApprovedPhotoId) : null;
+
       const slides = HERO_SLIDES.map((s, idx) => {
-        if (idx === 0 && latestUploadPhoto) {
+        if (idx === 0 && featured) {
+          const src = normalizeMediaUrl(featured.src, featured.event, featured.caption)[0];
           return {
-            title: latestUploadPhoto.caption || s.title,
-            tag: `${latestUploadPhoto.year} · ${latestUploadPhoto.event}`,
-            caption: `Featured campus photo · ${latestUploadPhoto.classGroup} (${latestUploadPhoto.date})`,
-            src: getResolvedMediaSrc(latestUploadPhoto, false),
-            rawSrc: latestUploadPhoto.src
+            title: featured.caption || s.title,
+            tag: `${featured.year} · ${featured.event}`,
+            caption: `Featured campus photo · ${featured.classGroup} (${featured.date})`,
+            src,
+            rawSrc: featured.src || src
           };
         }
         return { ...s, rawSrc: s.src };
@@ -817,11 +852,12 @@
       if (heroIndex >= slides.length) heroIndex = 0;
 
       stage.innerHTML = slides.map((s, i) => `
-        <img src="${s.src}" alt="${s.title}"
-             data-raw-src="${encodeURIComponent(s.rawSrc || s.src)}"
-             onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${s.title.replace(/'/g, "\\'")}', '${s.tag.replace(/'/g, "\\'")}')"
+        <img src="${escapeAttr(s.src)}" alt="${escapeAttr(s.title)}"
+             data-raw="${escapeAttr(s.rawSrc)}"
+             onerror="handleMediaImgError(this, this.dataset.raw, '${escapeAttr(s.title)}', '${escapeAttr(s.tag)}')"
              class="absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === heroIndex ? 'opacity-100' : 'opacity-0'} ${kenBurnsEnabled && i === heroIndex ? 'ken-burns-active' : ''}" />
       `).join('');
+
       const slide = slides[heroIndex];
       document.getElementById('heroSlideTitle').textContent = slide.title;
       document.getElementById('heroSlideTag').textContent = slide.tag;
@@ -831,10 +867,7 @@
       `).join('');
     }
 
-    function goHeroSlide(i) {
-      heroIndex = (i + HERO_SLIDES.length) % HERO_SLIDES.length;
-      renderHero();
-    }
+    function goHeroSlide(i) { heroIndex = (i + HERO_SLIDES.length) % HERO_SLIDES.length; renderHero(); }
     function stepHeroSlide(d) { goHeroSlide(heroIndex + d); }
     function toggleHeroPlayback() {
       heroPlaying = !heroPlaying;
@@ -854,14 +887,11 @@
       renderPrintLog();
     }
 
-    function openMobileMoreSheet() {
-      syncMobileAuthSheet();
-      document.getElementById('mobileMoreSheet').classList.remove('hidden');
-    }
+    function openMobileMoreSheet() { syncMobileAuthSheet(); document.getElementById('mobileMoreSheet').classList.remove('hidden'); }
     function closeMobileMoreSheet() { document.getElementById('mobileMoreSheet').classList.add('hidden'); }
 
     function syncMobileAuthSheet() {
-      const pending = mediaItems.filter((i) => normalizeStatus(i.status) === 'pending').length;
+      const pending = getAllMediaSorted().filter((i) => normalizeStatus(i.status) === 'pending').length;
       document.getElementById('mobilePendingDot').classList.toggle('hidden', !(isAdminUnlocked && pending > 0));
       document.getElementById('bottomNavPendingDot').classList.toggle('hidden', !(isAdminUnlocked && pending > 0));
       document.getElementById('mobilePendingBadge').textContent = String(pending);
@@ -925,7 +955,7 @@
     }
 
     function updatePendingBadge() {
-      const c = mediaItems.filter((i) => normalizeStatus(i.status) === 'pending').length;
+      const c = getAllMediaSorted().filter((i) => normalizeStatus(i.status) === 'pending').length;
       document.getElementById('pendingBadge').textContent = String(c);
       syncMobileAuthSheet();
     }
@@ -946,11 +976,26 @@
       showToast('Apps Script sync URL saved.', 'success');
     }
 
+    async function pushAllToAppsScript() {
+      const url = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || document.getElementById('appsScriptUrl').value.trim();
+      if (!url) return showToast('Enter an Apps Script Web App URL first.', 'error');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: JSON.stringify({ action: 'sync', items: getAllMediaSorted().map(({ src, poster, ...rest }) => rest) })
+        });
+        showToast('Sync payload dispatched to Apps Script.', 'success');
+      } catch {
+        showToast('Could not reach Apps Script URL.', 'error');
+      }
+    }
+
     // Upload + Client-side Compression
     function handleFileSelection(files) {
       selectedUploadFiles = Array.from(files || []);
       const box = document.getElementById('selectedFilesPreview');
-      box.innerHTML = selectedUploadFiles.map((f) => `<span class="rounded-full bg-pine-50 border border-pine-700/20 px-3 py-1">${f.name}</span>`).join('');
+      box.innerHTML = selectedUploadFiles.map((f) => `<span class="rounded-full bg-pine-50 border border-pine-700/20 px-3 py-1">${escapeAttr(f.name)}</span>`).join('');
     }
 
     function compressImageFile(file, maxDim = 1600, quality = 0.82) {
@@ -977,15 +1022,35 @@
     async function handleUploadSubmit(e) {
       e.preventDefault();
       if (!isAdminUnlocked) return showToast('Unlock admin PIN first.', 'error');
-      if (!selectedUploadFiles.length) return showToast('Select at least one photo or video.', 'error');
+
+      const driveUrl = document.getElementById('driveUrlInput').value.trim();
+      if (!selectedUploadFiles.length && !driveUrl) {
+        return showToast('Choose a photo/video file or paste a Google Drive URL.', 'error');
+      }
 
       const eventName = document.getElementById('uploadEvent').value;
       const classGroup = document.getElementById('uploadClass').value;
       const year = document.getElementById('uploadYear').value;
-      const caption = document.getElementById('uploadCaption').value.trim();
       const date = document.getElementById('uploadDate').value;
+      const caption = document.getElementById('uploadCaption').value.trim();
+      const autoApprove = document.getElementById('autoApproveToggle').checked;
+      const status = autoApprove ? 'approved' : 'pending';
       const statusEl = document.getElementById('uploadStatusText');
-      statusEl.textContent = 'Compressing & queuing...';
+      statusEl.textContent = 'Saving media...';
+
+      let addedCount = 0;
+
+      if (driveUrl) {
+        const item = {
+          id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          year, event: eventName, classGroup, type: 'image',
+          date, caption, status, src: driveUrl, poster: ''
+        };
+        mediaRegistry.set(item.id, item);
+        await saveRecordToIdb(item);
+        if (status === 'approved') lastApprovedPhotoId = item.id;
+        addedCount++;
+      }
 
       for (const file of selectedUploadFiles) {
         const isVideo = file.type.startsWith('video/');
@@ -1000,127 +1065,37 @@
         const item = {
           id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           year, event: eventName, classGroup, type: isVideo ? 'video' : 'image',
-          date, caption, status: 'pending', src, poster
+          date, caption, status, src, poster
         };
-        mediaItems.unshift(item);
-        lastUploadedItemId = item.id;
-        await idbPutRecord(item);
-
-        const scriptUrl = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL);
-        if (scriptUrl) {
-          try {
-            await fetch(scriptUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'upload', item }) });
-          } catch {}
-        }
+        mediaRegistry.set(item.id, item);
+        await saveRecordToIdb(item);
+        if (!isVideo && status === 'approved') lastApprovedPhotoId = item.id;
+        addedCount++;
       }
 
-      saveMedia();
-      updatePendingBadge();
-      renderPrintLog();
-      showUploadVisibilityBanner(mediaItems[0]);
-      e.target.reset();
-      document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
-      selectedUploadFiles = [];
-      document.getElementById('selectedFilesPreview').innerHTML = '';
-      statusEl.textContent = '';
-      showToast('Uploaded to Moderation Queue. Approve it to publish in the gallery.', 'success');
-    }
-
-    function showUploadVisibilityBanner(item) {
-      if (!item) return;
-      const banner = document.getElementById('uploadVisibilityBanner');
-      const text = document.getElementById('uploadVisibilityText');
-      text.textContent = `Uploaded "${item.caption}" (${item.event} · AY ${item.year} · ${formatStatusLabel(item.status)}).`;
-      banner.classList.remove('hidden');
-    }
-
-    function focusLastUploadedItem() {
-      const item = mediaItems.find((m) => m.id === lastUploadedItemId) || mediaItems[0];
-      if (!item) return;
-      if (normalizeStatus(item.status) !== 'approved') {
-        item.status = 'approved';
-        idbPutRecord(item);
-        saveMedia();
-        updatePendingBadge();
-        showToast('Approved and published uploaded item.', 'success');
-      }
-      syncYearSelectors(item.year || '2026-27');
+      saveLightweightMetadata();
+      syncYearSelectors(year);
       document.getElementById('classFilter').value = 'all';
       document.getElementById('typeFilter').value = 'all';
       document.getElementById('eventFilter').value = 'all';
       document.getElementById('searchInput').value = '';
-      collapsedAlbums.delete(item.event);
-      renderHero();
-      renderGallery();
-      renderPrintLog();
-      document.getElementById('uploadVisibilityBanner').classList.add('hidden');
-      openLightboxById(item.id);
-    }
+      collapsedAlbums.delete(eventName);
+      refreshAllViews();
 
-    // Moderation Queue
-    function openModerationModal() {
-      if (!isAdminUnlocked) return;
-      renderModerationList();
-      document.getElementById('moderationModal').classList.remove('hidden');
-    }
-    function closeModerationModal() { document.getElementById('moderationModal').classList.add('hidden'); }
-
-    function renderModerationList() {
-      const box = document.getElementById('moderationList');
-      const rows = mediaItems.filter((i) => normalizeStatus(i.status) === 'pending');
-      if (!rows.length) {
-        box.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">No pending uploads.</p>';
-        return;
-      }
-      box.innerHTML = rows.map((item) => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200 bg-paper">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${getResolvedMediaSrc(item, item.type === 'video')}" alt="${item.caption}"
-                 data-raw-src="${encodeURIComponent(item.type === 'video' ? (item.poster || item.src) : item.src)}"
-                 onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${item.event.replace(/'/g, "\\'")}', '${item.caption.replace(/'/g, "\\'")}')"
-                 class="w-16 h-12 rounded-lg object-cover bg-stone-900 shrink-0" />
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-marigold-700">${item.event} · ${item.classGroup} · ${item.date}</p>
-              <p class="text-sm font-semibold text-stone-900 truncate">${item.caption}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="moderateItem('${item.id}','approved')" class="touch-target rounded-lg bg-pine-900 text-white text-xs font-bold px-3.5 cursor-pointer">Approve</button>
-            <button type="button" onclick="moderateItem('${item.id}','rejected')" class="touch-target rounded-lg bg-red-600 text-white text-xs font-bold px-3.5 cursor-pointer">Reject</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function moderateItem(id, status) {
-      const item = mediaItems.find((i) => i.id === id);
-      if (!item) return;
-      item.status = normalizeStatus(status);
-      if (item.status === 'approved') lastUploadedItemId = item.id;
-      await idbPutRecord(item);
-      saveMedia();
-      updatePendingBadge();
-      renderModerationList();
-      renderHero();
-      renderGallery();
-      renderPrintLog();
-      if (item.status === 'approved') {
-        syncYearSelectors(item.year || '2026-27');
-        showUploadVisibilityBanner(item);
-      }
-      showToast(`Item marked ${formatStatusLabel(item.status)}.`, 'success');
-    }
-      }
-
-      saveMedia();
-      updatePendingBadge();
-      renderPrintLog();
       e.target.reset();
       document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('autoApproveToggle').checked = autoApprove;
       selectedUploadFiles = [];
       document.getElementById('selectedFilesPreview').innerHTML = '';
       statusEl.textContent = '';
-      showToast('Uploaded to Moderation Queue.', 'success');
+
+      const totalApproved = getAllMediaSorted().filter((m) => normalizeStatus(m.status) === 'approved').length;
+      showToast(
+        autoApprove
+          ? `Published ${addedCount} item(s) to ${eventName}. Total approved: ${totalApproved}.`
+          : `Queued ${addedCount} item(s) for moderation. Total approved: ${totalApproved}.`,
+        'success'
+      );
     }
 
     // Moderation Queue
@@ -1133,35 +1108,54 @@
 
     function renderModerationList() {
       const box = document.getElementById('moderationList');
-      const rows = mediaItems.filter((i) => i.status === 'Pending');
+      const rows = getAllMediaSorted();
       if (!rows.length) {
-        box.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">No pending uploads.</p>';
+        box.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">No media records.</p>';
         return;
       }
-      box.innerHTML = rows.map((item) => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200 bg-paper">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-marigold-700">${item.event} · ${item.classGroup} · ${item.date}</p>
-            <p class="text-sm font-semibold text-stone-900 truncate">${item.caption}</p>
+      box.innerHTML = rows.map((item) => {
+        const st = normalizeStatus(item.status);
+        const thumb = normalizeMediaUrl(item.type === 'video' ? (item.poster || item.src) : item.src, item.event, item.caption)[0];
+        const badgeCls = st === 'approved' ? 'bg-pine-50 text-pine-900 border-pine-700/30' : st === 'rejected' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-marigold-50 text-amber-950 border-amber-300';
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-stone-200 bg-paper">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${escapeAttr(thumb)}" alt="${escapeAttr(item.caption)}" class="w-16 h-12 rounded-lg object-cover bg-stone-900 shrink-0" />
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${badgeCls}">${formatStatusLabel(st)}</span>
+                  <span class="text-xs font-bold text-marigold-700">${escapeAttr(item.event)} · ${escapeAttr(item.year)} · ${escapeAttr(item.date)}</span>
+                </div>
+                <p class="text-sm font-semibold text-stone-900 truncate mt-0.5">${escapeAttr(item.caption)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="moderateItem('${item.id}','approved')" class="touch-target rounded-lg bg-pine-900 text-white text-xs font-bold px-3 cursor-pointer">Approve</button>
+              <button type="button" onclick="moderateItem('${item.id}','rejected')" class="touch-target rounded-lg bg-amber-600 text-white text-xs font-bold px-3 cursor-pointer">Reject</button>
+              <button type="button" onclick="deleteItem('${item.id}')" class="touch-target rounded-lg bg-red-600 text-white text-xs font-bold px-3 cursor-pointer">Delete</button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="moderateItem('${item.id}','Approved')" class="touch-target rounded-lg bg-pine-900 text-white text-xs font-bold px-3.5 cursor-pointer">Approve</button>
-            <button type="button" onclick="moderateItem('${item.id}','Rejected')" class="touch-target rounded-lg bg-red-600 text-white text-xs font-bold px-3.5 cursor-pointer">Reject</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function moderateItem(id, status) {
-      const item = mediaItems.find((i) => i.id === id);
+    async function moderateItem(id, status) {
+      const item = mediaRegistry.get(id);
       if (!item) return;
-      item.status = status;
-      saveMedia();
-      updatePendingBadge();
-      renderModerationList();
-      renderGallery();
-      renderPrintLog();
-      showToast(`Item marked ${status}.`, 'success');
+      item.status = normalizeStatus(status);
+      if (item.status === 'approved' && item.type === 'image') lastApprovedPhotoId = item.id;
+      await saveRecordToIdb(item);
+      saveLightweightMetadata();
+      refreshAllViews();
+      showToast(`Marked as ${formatStatusLabel(item.status)}.`, 'success');
+    }
+
+    async function deleteItem(id) {
+      mediaRegistry.delete(id);
+      await deleteRecordFromIdb(id);
+      saveLightweightMetadata();
+      refreshAllViews();
+      showToast('Item deleted.', 'success');
     }
 
     // Gallery & Albums
@@ -1185,7 +1179,7 @@
       const cls = document.getElementById('classFilter').value;
       const type = document.getElementById('typeFilter').value;
       const ev = document.getElementById('eventFilter').value;
-      return mediaItems.filter((i) => {
+      return getAllMediaSorted().filter((i) => {
         if (normalizeStatus(i.status) !== 'approved') return false;
         if (i.year !== year) return false;
         if (cls !== 'all' && i.classGroup !== cls) return false;
@@ -1196,25 +1190,25 @@
       });
     }
 
-    function cardMarkup(item, index, list) {
+    function cardMarkup(item, index) {
       const rawThumb = item.type === 'video' ? (item.poster || item.src) : item.src;
-      const thumb = getResolvedMediaSrc(item, item.type === 'video');
+      const thumb = normalizeMediaUrl(rawThumb, item.event, item.caption)[0];
       const motionCls = kenBurnsEnabled ? 'ken-burns-active' : '';
       return `
         <article onclick="openLightboxById('${item.id}')" style="--stagger:${Math.min(index * 45, 320)}ms"
                  class="card-enter media-card group bg-white rounded-2xl border border-stone-200/90 overflow-hidden cursor-pointer flex flex-col">
           <div class="relative aspect-[16/10] bg-stone-900 overflow-hidden">
-            <img src="${thumb}" alt="${item.caption}"
-                 data-raw-src="${encodeURIComponent(rawThumb || '')}"
-                 onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${item.event.replace(/'/g, "\\'")}', '${item.caption.replace(/'/g, "\\'")}')"
+            <img src="${escapeAttr(thumb)}" alt="${escapeAttr(item.caption)}"
+                 data-raw="${escapeAttr(rawThumb || '')}"
+                 onerror="handleMediaImgError(this, this.dataset.raw, '${escapeAttr(item.event)}', '${escapeAttr(item.caption)}')"
                  class="w-full h-full object-cover ${motionCls}" />
             ${item.type === 'video' ? '<span class="absolute bottom-2.5 right-2.5 rounded-full bg-stone-950/85 text-marigold-400 text-[11px] font-bold px-2.5 py-1">▶ Video</span>' : ''}
           </div>
           <div class="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
-            <p class="text-sm font-semibold text-stone-900 line-clamp-2">${item.caption}</p>
+            <p class="text-sm font-semibold text-stone-900 line-clamp-2">${escapeAttr(item.caption)}</p>
             <div class="flex items-center justify-between text-[11px] text-stone-500 pt-1">
-              <span>${item.classGroup}</span>
-              <span>${item.date}</span>
+              <span>${escapeAttr(item.classGroup)}</span>
+              <span>${escapeAttr(item.date)}</span>
             </div>
           </div>
         </article>
@@ -1244,7 +1238,7 @@
         jumpBar.classList.add('hidden');
         gridEl.classList.remove('hidden');
         gridEl.classList.add('grid');
-        gridEl.innerHTML = items.map((it, i) => cardMarkup(it, i, items)).join('');
+        gridEl.innerHTML = items.map((it, i) => cardMarkup(it, i)).join('');
         return;
       }
 
@@ -1258,16 +1252,16 @@
 
       const names = Array.from(groups.keys());
       jumpBar.classList.remove('hidden');
-      jumpBar.innerHTML = names.map((n, idx) => `<a href="#album-${idx}" class="touch-target inline-flex items-center rounded-full bg-white border border-stone-300 px-3.5 text-xs font-semibold text-pine-900 whitespace-nowrap">${n} (${groups.get(n).length})</a>`).join('');
+      jumpBar.innerHTML = names.map((n, idx) => `<a href="#album-${idx}" class="touch-target inline-flex items-center rounded-full bg-white border border-stone-300 px-3.5 text-xs font-semibold text-pine-900 whitespace-nowrap">${escapeAttr(n)} (${groups.get(n).length})</a>`).join('');
 
       albumsEl.innerHTML = names.map((eventName, idx) => {
         const list = groups.get(eventName);
         const collapsed = collapsedAlbums.has(eventName);
         return `
           <div id="album-${idx}" class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden">
-            <button type="button" onclick="toggleAlbum('${eventName.replace(/'/g, "\\'")}')" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-50 cursor-pointer">
+            <button type="button" onclick="toggleAlbum('${escapeAttr(eventName)}')" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-stone-50 cursor-pointer">
               <div>
-                <h3 class="font-display text-base sm:text-lg font-bold text-pine-900">${eventName}</h3>
+                <h3 class="font-display text-base sm:text-lg font-bold text-pine-900">${escapeAttr(eventName)}</h3>
                 <p class="text-xs text-stone-500">${list.length} item${list.length > 1 ? 's' : ''}</p>
               </div>
               <span class="text-xs font-bold text-pine-700">${collapsed ? 'Expand +' : 'Collapse −'}</span>
@@ -1275,7 +1269,7 @@
             <div class="album-collapse ${collapsed ? 'is-collapsed' : ''}">
               <div class="album-collapse-inner">
                 <div class="p-4 sm:p-5 pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  ${list.map((it, i) => cardMarkup(it, i, list)).join('')}
+                  ${list.map((it, i) => cardMarkup(it, i)).join('')}
                 </div>
               </div>
             </div>
@@ -1323,14 +1317,14 @@
       document.getElementById('lightboxCounter').textContent = `${lightboxIndex + 1} / ${lightboxItems.length}`;
       document.getElementById('lightboxEvent').textContent = item.event;
       document.getElementById('lightboxTitle').textContent = item.caption;
-      document.getElementById('lightboxMeta').innerHTML = `<span>${item.classGroup} · ${item.date}</span><span>Academic Year ${item.year}</span>`;
+      document.getElementById('lightboxMeta').innerHTML = `<span>${escapeAttr(item.classGroup)} · ${escapeAttr(item.date)}</span><span>Academic Year ${escapeAttr(item.year)}</span>`;
 
       const stage = document.getElementById('lightboxStage');
       const dl = document.getElementById('lightboxDownload');
 
       if (item.type === 'video' && item.src) {
         dl.href = item.src;
-        stage.innerHTML = `<video src="${item.src}" controls autoplay playsinline class="lightbox-fade max-h-[65dvh] max-w-full rounded-xl bg-black"></video>`;
+        stage.innerHTML = `<video src="${escapeAttr(item.src)}" controls autoplay playsinline class="lightbox-fade max-h-[65dvh] max-w-full rounded-xl bg-black"></video>`;
       } else if (item.type === 'video') {
         dl.removeAttribute('href');
         stage.innerHTML = `<canvas id="offlineVideoCanvas" width="960" height="540" class="lightbox-fade max-h-[65dvh] max-w-full rounded-xl border border-stone-700"></canvas>`;
@@ -1357,11 +1351,11 @@
         };
         canvasVideoFrame = requestAnimationFrame(draw);
       } else {
-        const resolvedImg = getResolvedMediaSrc(item, false);
-        dl.href = resolvedImg;
-        stage.innerHTML = `<img src="${resolvedImg}" alt="${item.caption}"
-          data-raw-src="${encodeURIComponent(item.src || '')}"
-          onerror="handleImageFallback(this, decodeURIComponent(this.dataset.rawSrc || ''), '${item.event.replace(/'/g, "\\'")}', '${item.caption.replace(/'/g, "\\'")}')"
+        const resolved = normalizeMediaUrl(item.src, item.event, item.caption)[0];
+        dl.href = resolved;
+        stage.innerHTML = `<img src="${escapeAttr(resolved)}" alt="${escapeAttr(item.caption)}"
+          data-raw="${escapeAttr(item.src || '')}"
+          onerror="handleMediaImgError(this, this.dataset.raw, '${escapeAttr(item.event)}', '${escapeAttr(item.caption)}')"
           class="lightbox-fade max-h-[65dvh] max-w-full object-contain rounded-xl ${kenBurnsEnabled ? 'ken-burns-active' : ''}" />`;
       }
     }
@@ -1409,10 +1403,10 @@
 
     function renderPrintLog() {
       const year = document.getElementById('academicYearSelect').value;
-      const rows = mediaItems.filter((i) => i.year === year);
+      const rows = getAllMediaSorted().filter((i) => i.year === year);
       document.getElementById('printMeta').textContent = `Academic Year: ${year} · Total Records: ${rows.length} · Generated: ${new Date().toLocaleDateString()}`;
       document.getElementById('printTableBody').innerHTML = rows.map((r) => `
-        <tr><td>${r.date}</td><td>${r.event}</td><td>${r.classGroup}</td><td>${r.type}</td><td>${r.caption}</td><td>${formatStatusLabel(r.status)}</td></tr>
+        <tr><td>${escapeAttr(r.date)}</td><td>${escapeAttr(r.event)}</td><td>${escapeAttr(r.classGroup)}</td><td>${escapeAttr(r.type)}</td><td>${escapeAttr(r.caption)}</td><td>${formatStatusLabel(r.status)}</td></tr>
       `).join('');
     }
 
@@ -1432,6 +1426,20 @@
       }, { passive: true });
     })();
 
+    // Drag & drop for upload zone
+    (function bindDropZone() {
+      const zone = document.getElementById('dropZone');
+      ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('border-pine-700', 'bg-pine-50'); }));
+      ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('border-pine-700', 'bg-pine-50'); }));
+      zone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length) {
+          document.getElementById('mediaFiles').files = files;
+          handleFileSelection(files);
+        }
+      });
+    })();
+
     document.addEventListener('keydown', (e) => {
       if (!document.getElementById('lightboxModal').classList.contains('hidden')) {
         if (e.key === 'Escape') closeLightbox();
@@ -1444,8 +1452,8 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadMedia();
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initMediaRegistry();
       document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('appsScriptUrl').value = localStorage.getItem(STORAGE_KEYS.SCRIPT_URL) || '';
       syncAuthUI();
