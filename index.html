@@ -7,57 +7,64 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@500;600;700;800&family=Baloo+Tamma+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ease-astra: cubic-bezier(0.22, 1, 0.36, 1);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --header-h: 96px;
       --hero-interval: 4500ms;
-      --header-offset: 96px;
-      --hero-anim-duration: 6800ms;
+      --hero-anim-duration: 7200ms;
     }
 
-    html, body {
+    /* Never use overflow: hidden on html/body or ancestors so fixed pinning & scroll anchors work */
+    html,
+    body {
       overflow-x: clip;
       max-width: 100%;
       font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
 
-    section[id], div[id="top"] {
-      scroll-margin-top: calc(var(--header-offset) + 16px);
+    section[id],
+    div[id="top"] {
+      scroll-margin-top: calc(var(--header-h) + 16px);
     }
 
-    .font-kannada {
-      font-family: 'Noto Sans Kannada', 'Inter', sans-serif;
+    .font-kannada-display {
+      font-family: 'Baloo Tamma 2', 'Anek Kannada', system-ui, sans-serif;
+    }
+
+    .font-kannada-body {
+      font-family: 'Anek Kannada', 'Baloo Tamma 2', system-ui, sans-serif;
     }
 
     .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     }
 
-    /* Sandbox/iframe-safe fixed header */
+    /* Fixed bilingual top bar */
     .fixed-school-header {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 2147483647;
+      z-index: 99999;
       will-change: transform;
       backface-visibility: hidden;
     }
 
-    .school-title-kannada {
-      font-size: clamp(1.15rem, 3.1vw, 1.9rem);
-      line-height: 1.18;
+    .school-title-kn {
+      font-size: clamp(1.18rem, 3.2vw, 1.95rem);
+      line-height: 1.15;
       word-break: break-word;
     }
 
-    .school-title-english {
-      font-size: clamp(0.85rem, 1.6vw, 1.08rem);
+    .school-title-en {
+      font-size: clamp(0.88rem, 1.65vw, 1.12rem);
       line-height: 1.15;
     }
 
-    /* Cinema Drift GPU-composited autoplay animation (locked) */
+    /* Cinema Drift GPU-composited autoplay animation (locked, zero overlays on photo) */
     @keyframes heroCinemaDrift {
       0% {
         transform: scale(1.02) translate3d(-1.8%, -0.8%, 0);
@@ -105,27 +112,15 @@
       animation: heroCinemaDrift var(--hero-anim-duration) var(--ease-astra) infinite alternate;
     }
 
-    /* Hide any overlay dots, style dropdowns, or slide counters */
-    #heroDots,
-    #heroStyleSelect,
-    #heroCounter,
-    .hero-overlay-controls {
-      display: none !important;
-    }
-
-    .pb-safe {
-      padding-bottom: calc(0.75rem + var(--safe-bottom));
-    }
-
-    /* Below-frame 15-dot showcase pagination (outside the image overlay) */
+    /* 15-dot interactive pagination strictly below the hero stage frame */
     .hero-below-pagination {
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.48rem;
       margin-top: 0.75rem;
-      padding: 0.55rem 0.85rem;
+      padding: 0.55rem 0.9rem;
       border-radius: 9999px;
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -133,9 +128,9 @@
     }
 
     .hero-page-dot {
-      width: 0.55rem;
-      height: 0.55rem;
-      min-width: 0.55rem;
+      width: 0.58rem;
+      height: 0.58rem;
+      min-width: 0.58rem;
       padding: 0;
       border: 0;
       border-radius: 9999px;
@@ -150,8 +145,30 @@
     }
 
     .hero-page-dot[aria-selected="true"] {
-      width: 1.5rem;
+      width: 1.55rem;
       background: #0f172a;
+    }
+
+    .pb-safe {
+      padding-bottom: calc(0.75rem + var(--safe-bottom));
+    }
+
+    /* Hide the Uploaded Activities Showcase card on the main portal view */
+    #uploadedStripWrap,
+    #uploadedActivitiesShowcase,
+    .uploaded-activities-showcase,
+    section:has(> div > h3),
+    div:has(> div > h3) {
+      /* Guarded safely below with explicit selector */
+    }
+
+    #uploadedStripWrap,
+    #uploadedActivitiesShowcase,
+    .uploaded-activities-showcase {
+      display: none !important;
+      visibility: hidden;
+      height: 0;
+      overflow: hidden;
     }
 
     @media print {
@@ -181,22 +198,22 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-20 lg:pb-0">
   <div id="top"></div>
 
-  <!-- Fixed Bilingual Top Header (No logo, no academic year dropdown) -->
+  <!-- 1. Fixed Bilingual Top Header -->
   <header id="siteHeader" class="fixed-school-header bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 min-h-[5.4rem] py-2.5 flex items-center justify-between gap-3">
-      <a href="#top" data-school-identity-link class="flex flex-col justify-center min-w-0 flex-1 pr-1">
-        <span data-school-name-kn lang="kn" class="font-kannada font-extrabold text-slate-950 school-title-kannada block">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</span>
-        <span data-school-name-en lang="en" class="font-display font-bold text-sky-800 school-title-english tracking-tight block mt-0.5">GHPS Karlakoppa</span>
+      <a href="#top" class="flex flex-col justify-center min-w-0 flex-1 pr-1">
+        <span data-school-name-kn lang="kn" class="font-kannada-display font-extrabold text-slate-950 school-title-kn block">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</span>
+        <span data-school-name-en lang="en" class="font-display font-bold text-sky-800 school-title-en tracking-tight block mt-0.5">GHPS Karlakoppa</span>
       </a>
 
       <nav aria-label="Primary" class="hidden lg:flex items-center gap-1.5 text-sm font-semibold text-slate-700 shrink-0">
         <a href="#heroSection" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition">Showcase</a>
         <a href="#visionMissionSection" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition">Vision &amp; Mission</a>
-        <a href="#activitiesSection" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition">Activities</a>
-        <button type="button" onclick="openAdminDrawer()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition" aria-haspopup="dialog" aria-controls="adminSection">
+        <a href="#activitiesSection" class="px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition">Gallery</a>
+        <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-slate-100 hover:text-sky-800 transition" aria-haspopup="dialog" aria-controls="adminModal">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="3" y="11" width="18" height="11" rx="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -216,38 +233,30 @@
   </header>
 
   <!-- ResizeObserver-synced spacer -->
-  <div id="headerSpacer" class="w-full no-print" style="height: 96px;" aria-hidden="true"></div>
+  <div id="headerSpacer" class="w-full no-print" style="height: var(--header-h);" aria-hidden="true"></div>
 
   <main id="scrollContainer" class="flex-1">
-    <!-- 15-Slide Auto-Playing Editorial Hero Showcase (Cinema Drift Only) -->
+    <!-- 2 & 3. 15-Slide Hero Showcase (Cinema Drift only, zero overlays on photo) + Below-frame 15-dot pagination -->
     <section id="heroSection" class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5">
-      <div id="heroStageFrame" data-hero-style="cinema-drift" class="relative rounded-3xl overflow-hidden bg-slate-950 border border-slate-200 shadow-lg aspect-[16/10] sm:aspect-[21/9]">
+      <div id="heroStageFrame" class="relative rounded-3xl overflow-hidden bg-slate-950 border border-slate-200 shadow-lg aspect-[16/10] sm:aspect-[21/9]">
         <div id="heroSlidesTrack" class="relative w-full h-full"></div>
-
-        <div class="hero-overlay-controls hidden" aria-hidden="true">
-          <button id="updateHeroPhotoBtn" type="button" onclick="triggerHeroSlideUpload()" class="hidden">
-            Update Hero Photo
-          </button>
-        </div>
       </div>
-      <input id="heroSlideFileInput" type="file" accept="image/*" class="hidden" onchange="handleHeroSlideFile(event)" />
 
-      <!-- 15-dot pagination bar placed directly below the showcase slide frame -->
       <div id="heroBelowPagination" class="hero-below-pagination no-print" role="tablist" aria-label="Showcase slide pagination"></div>
     </section>
 
-    <!-- Kannada Text-Only Vision & Mission Section -->
+    <!-- 4. Kannada Text-Only Vision & Mission -->
     <section id="visionMissionSection" class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-8 sm:pt-10">
       <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-100 pb-4 mb-6">
           <div>
             <p class="text-xs font-bold uppercase tracking-wider text-sky-800">Institutional Charter</p>
-            <h2 class="font-kannada text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">ದೃಷ್ಟಿಕೋನ ಮತ್ತು ಧ್ಯೇಯ</h2>
+            <h2 class="font-kannada-display text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">ದೃಷ್ಟಿಕೋನ ಮತ್ತು ಧ್ಯೇಯ</h2>
           </div>
-          <p class="text-sm text-slate-500 font-kannada">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ • ಬಾದಾಮಿ ತಾಲ್ಲೂಕು</p>
+          <p class="text-sm text-slate-500 font-kannada-body">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ • ಬಾದಾಮಿ ತಾಲ್ಲೂಕು</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 font-kannada">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 font-kannada-body">
           <article class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 sm:p-6">
             <h3 class="text-xl font-extrabold text-sky-900 mb-2">ದೃಷ್ಟಿಕೋನ (Vision)</h3>
             <p class="text-slate-700 leading-relaxed mb-4">
@@ -276,7 +285,7 @@
       </div>
     </section>
 
-    <!-- Dynamic View Activities Gallery & Uploaded Activities Strip -->
+    <!-- 5. Dynamic View Media Gallery -->
     <section id="activitiesSection" class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-8 sm:pt-10">
       <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
@@ -309,85 +318,7 @@
       </div>
     </section>
 
-    <!-- PIN-Gated Admin Console & Activity Uploader (Hidden modal/drawer by default) -->
-    <section id="adminSection" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" class="fixed inset-0 z-[2147483647] hidden no-print">
-      <div class="absolute inset-0 bg-slate-950/65 backdrop-blur-xs" onclick="closeAdminDrawer()"></div>
-      <div class="relative z-10 h-full flex items-end sm:items-center justify-center p-0 sm:p-6 pointer-events-none">
-        <div class="pointer-events-auto w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-2xl">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
-            <div>
-              <p class="text-xs font-bold uppercase tracking-wider text-sky-800">Staff &amp; SMC Portal</p>
-              <h2 id="adminModalTitle" class="text-2xl font-extrabold text-slate-950 mt-0.5">Admin Console &amp; Activity Uploader</h2>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="adminStatusBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Locked (SHA-256 PIN)</span>
-              <button id="adminLockBtn" type="button" onclick="toggleAdminLock()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-sky-800">
-                Unlock Admin
-              </button>
-              <button type="button" onclick="closeAdminDrawer()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100" aria-label="Close Admin Console">
-                Close
-              </button>
-            </div>
-          </div>
-
-          <div id="adminLockedBox" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="text-sm text-slate-700">
-              Enter the 4-digit staff PIN to upload activity photos/videos, assign hero slides, moderate uploads, or sync with Google Apps Script. Default PIN: <code class="font-mono font-bold">1234</code>.
-            </div>
-            <div class="flex items-center gap-2">
-              <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (1234)" class="w-32 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono" />
-              <button type="button" onclick="unlockAdminWithPin()" class="px-4 py-2 rounded-xl bg-sky-800 text-white text-sm font-semibold hover:bg-sky-700">
-                Unlock
-              </button>
-            </div>
-          </div>
-
-          <div id="adminUnlockedPanel" class="hidden space-y-6">
-            <form id="activityUploadForm" onsubmit="handleActivityUpload(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-5 rounded-2xl bg-slate-50 border border-slate-200 p-5">
-              <div class="lg:col-span-2 space-y-4">
-                <div id="dropZone" class="rounded-2xl border-2 border-dashed border-sky-300 bg-white p-6 text-center cursor-pointer hover:border-sky-600 transition" onclick="document.getElementById('activityFileInput').click()">
-                  <p class="text-sm font-bold text-slate-900">Drag &amp; drop activity photo or video here, or tap to choose</p>
-                  <p class="text-xs text-slate-500 mt-1">Stored locally in IndexedDB with offline ObjectURL playback</p>
-                  <input id="activityFileInput" type="file" accept="image/*,video/*" class="hidden" onchange="previewSelectedUpload(event)" />
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input id="uploadTitle" type="text" required placeholder="Activity Title (e.g. Science Fair)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                  <input id="uploadCategory" type="text" value="Campus Activity" placeholder="Category" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                  <input id="uploadDate" type="date" required class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3">
-                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-800 text-white text-sm font-semibold hover:bg-sky-700">
-                    Save to Portal
-                  </button>
-                  <button type="button" onclick="exportPortalJson()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">
-                    Export JSON
-                  </button>
-                  <button type="button" onclick="syncWithAppsScript()" class="px-4 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-semibold hover:bg-emerald-100">
-                    Sync Now
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col justify-between">
-                <div id="uploadPreviewBox" class="aspect-video rounded-xl bg-slate-100 flex items-center justify-center text-xs text-slate-500 overflow-hidden">
-                  No file selected
-                </div>
-                <p id="uploadStatusMsg" class="text-xs text-slate-600 mt-2 font-medium"></p>
-              </div>
-            </form>
-
-            <div class="rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-              <label for="appsScriptUrl" class="text-xs font-bold uppercase tracking-wider text-slate-600 shrink-0">Apps Script Webhook</label>
-              <input id="appsScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" onchange="saveAppsScriptUrl()" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact & Official Info -->
+    <!-- Contact Directory -->
     <section id="contactSection" class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-8 sm:pt-10 pb-10">
       <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm">
         <h2 class="text-2xl font-extrabold text-slate-950 mb-4">School Directory &amp; Copyable Contacts</h2>
@@ -409,9 +340,28 @@
           <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-xs font-bold uppercase text-slate-500">Academic Year</p>
+              <p class="text-sm font-semibold text-slate-900"><span id="activeYearDisplay">2026-27</span> • MIS Ready</p>
+            </div>
+            <button type="button" onclick="openMisPrintPreview()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">Print</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Admin icon trigger -->
+  <footer class="bg-slate-950 text-slate-200 mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div id="karnatakaEmblemFooter" class="w-12 h-12 shrink-0"></div>
+        <div>
+          <p class="font-kannada-display font-bold text-white text-base">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</p>
+          <p class="text-xs text-slate-400">GHPS Karlakoppa • Badami Taluk, Bagalkot District</p>
+        </div>
+      </div>
       <div class="text-xs text-slate-400 flex flex-wrap items-center gap-3">
-        <span>Offline-First Media Portal • IndexedDB + LocalStorage • Academic Year <span id="footerYear">2026-27</span></span>
-        <button type="button" onclick="openAdminDrawer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-slate-100 hover:bg-white/20 font-semibold transition">
+        <span>Offline-First IndexedDB Portal • Academic Year <span id="footerYear">2026-27</span></span>
+        <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-slate-100 hover:bg-white/20 font-semibold transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="3" y="11" width="18" height="11" rx="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -423,12 +373,12 @@
   </footer>
 
   <!-- Safe-Area Mobile Bottom Navigation -->
-  <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-[1000] bg-white/95 backdrop-blur border-t border-slate-200 pb-safe no-print">
+  <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-[9999] bg-white/95 backdrop-blur border-t border-slate-200 pb-safe no-print">
     <div class="grid grid-cols-4 text-center text-xs font-semibold">
       <a href="#heroSection" class="py-3 text-slate-700 hover:text-sky-800">Hero</a>
       <a href="#visionMissionSection" class="py-3 text-slate-700 hover:text-sky-800">Vision</a>
       <a href="#activitiesSection" class="py-3 text-slate-700 hover:text-sky-800">Gallery</a>
-      <button type="button" onclick="openAdminDrawer()" class="py-3 inline-flex items-center justify-center gap-1 text-slate-700 hover:text-sky-800">
+      <button type="button" onclick="openAdminModal()" class="py-3 inline-flex items-center justify-center gap-1 text-slate-700 hover:text-sky-800">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="3" y="11" width="18" height="11" rx="2" />
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -439,7 +389,7 @@
   </nav>
 
   <!-- Mobile Drawer -->
-  <div id="mobileDrawer" class="fixed inset-0 z-[2147483647] hidden no-print">
+  <div id="mobileDrawer" class="fixed inset-0 z-[99999] hidden no-print">
     <div class="absolute inset-0 bg-slate-950/60" onclick="toggleMobileDrawer(false)"></div>
     <div class="relative ml-auto w-72 max-w-[85vw] h-full bg-white p-5 flex flex-col gap-2 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-2">
@@ -449,7 +399,7 @@
       <a href="#heroSection" onclick="toggleMobileDrawer(false)" class="px-3 py-2.5 rounded-xl hover:bg-slate-100 font-semibold text-sm">15-Slide Showcase</a>
       <a href="#visionMissionSection" onclick="toggleMobileDrawer(false)" class="px-3 py-2.5 rounded-xl hover:bg-slate-100 font-semibold text-sm">Vision &amp; Mission</a>
       <a href="#activitiesSection" onclick="toggleMobileDrawer(false)" class="px-3 py-2.5 rounded-xl hover:bg-slate-100 font-semibold text-sm">Activities Gallery</a>
-      <button type="button" onclick="toggleMobileDrawer(false); openAdminDrawer();" class="px-3 py-2.5 rounded-xl hover:bg-slate-100 font-semibold text-sm text-left inline-flex items-center gap-2">
+      <button type="button" onclick="toggleMobileDrawer(false); openAdminModal();" class="px-3 py-2.5 rounded-xl hover:bg-slate-100 font-semibold text-sm text-left inline-flex items-center gap-2">
         <svg class="w-4 h-4 text-sky-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="3" y="11" width="18" height="11" rx="2" />
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -463,8 +413,102 @@
     </div>
   </div>
 
+  <!-- 6. Hidden-by-Default Admin Console Modal -->
+  <div id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" class="fixed inset-0 z-[99999] hidden no-print">
+    <div class="absolute inset-0 bg-slate-950/65 backdrop-blur-xs" onclick="closeAdminModal()"></div>
+    <div class="relative z-10 h-full flex items-end sm:items-center justify-center p-0 sm:p-6 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-800">Staff &amp; SMC Portal</p>
+            <h2 id="adminModalTitle" class="text-2xl font-extrabold text-slate-950 mt-0.5">Admin Console &amp; Media Manager</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="adminStatusBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Locked (SHA-256 PIN)</span>
+            <button id="adminLockBtn" type="button" onclick="lockAdminSession()" class="hidden px-3.5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-sky-800">
+              Lock Admin
+            </button>
+            <button type="button" onclick="closeAdminModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100" aria-label="Close Admin Console">
+              Close
+            </button>
+          </div>
+        </div>
+
+        <!-- PIN Gate -->
+        <div id="adminLockedBox" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="text-sm text-slate-700">
+            Enter the 4-digit staff PIN to upload activity photos/videos, replace any of the 15 showcase slide photos, export JSON, or print the A4 MIS sheet. Default PIN: <code class="font-mono font-bold">1234</code>.
+          </div>
+          <form onsubmit="event.preventDefault(); unlockAdminWithPin();" class="flex items-center gap-2">
+            <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (1234)" class="w-32 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-800 text-white text-sm font-semibold hover:bg-sky-700">
+              Unlock
+            </button>
+          </form>
+        </div>
+
+        <!-- Unlocked Admin Workspace -->
+        <div id="adminUnlockedPanel" class="hidden space-y-6">
+          <!-- Activity Photo / Video Uploader -->
+          <form id="activityUploadForm" onsubmit="handleActivityUpload(event)" class="grid grid-cols-1 lg:grid-cols-3 gap-5 rounded-2xl bg-slate-50 border border-slate-200 p-5">
+            <div class="lg:col-span-2 space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-950 uppercase tracking-wide">Activity Photo / Video Uploader</h3>
+              <div id="dropZone" class="rounded-2xl border-2 border-dashed border-sky-300 bg-white p-5 text-center cursor-pointer hover:border-sky-600 transition" onclick="document.getElementById('activityFileInput').click()">
+                <p class="text-sm font-bold text-slate-900">Drag &amp; drop activity photo or video here, or tap to choose</p>
+                <p class="text-xs text-slate-500 mt-1">Saved as Blob in IndexedDB with automatic ObjectURL cleanup</p>
+                <input id="activityFileInput" type="file" accept="image/*,video/*" class="hidden" onchange="previewSelectedUpload(event)" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="uploadTitle" type="text" required placeholder="Activity Title" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                <input id="uploadCategory" type="text" value="Campus Activity" placeholder="Category" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                <input id="uploadDate" type="date" required class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-800 text-white text-sm font-semibold hover:bg-sky-700">
+                  Save to Gallery
+                </button>
+                <button type="button" onclick="exportPortalJson()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">
+                  Export JSON
+                </button>
+                <button type="button" onclick="closeAdminModal(); openMisPrintPreview();" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+                  Print A4 MIS
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white border border-slate-200 p-3 flex flex-col justify-between">
+              <div id="uploadPreviewBox" class="aspect-video rounded-xl bg-slate-100 flex items-center justify-center text-xs text-slate-500 overflow-hidden">
+                No file selected
+              </div>
+              <p id="uploadStatusMsg" class="text-xs text-slate-600 mt-2 font-medium"></p>
+            </div>
+          </form>
+
+          <!-- 15-Slot Showcase Slide Photo Uploader -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-950 uppercase tracking-wide">15-Slot Showcase Slide Photo Uploader</h3>
+                <p class="text-xs text-slate-600">Upload or replace any Cinema Drift slide photo. Stored as Blob in IndexedDB, revokes old ObjectURLs on replace, and rehydrates on reload.</p>
+              </div>
+              <button type="button" onclick="resetAllHeroSlides()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-100">
+                Reset All 15
+              </button>
+            </div>
+            <div id="adminHeroSlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for per-slot showcase slide photo upload -->
+  <input id="heroSlotFileInput" type="file" accept="image/*" class="hidden" onchange="handleHeroSlotFileSelected(event)" />
+
   <!-- Swipeable Lightbox Modal -->
-  <div id="lightboxModal" class="fixed inset-0 z-[2147483647] hidden bg-slate-950/95 text-white flex-col justify-between p-4 sm:p-6 no-print">
+  <div id="lightboxModal" class="fixed inset-0 z-[99999] hidden bg-slate-950/95 text-white flex-col justify-between p-4 sm:p-6 no-print">
     <div class="flex items-center justify-between gap-3">
       <div class="min-w-0">
         <h3 id="lightboxTitle" class="font-bold text-base sm:text-lg truncate"></h3>
@@ -482,7 +526,7 @@
   </div>
 
   <!-- Toast Message Box -->
-  <div id="toastBox" class="fixed bottom-20 lg:bottom-6 right-4 z-[2147483647] hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl no-print"></div>
+  <div id="toastBox" class="fixed bottom-20 lg:bottom-6 right-4 z-[99999] hidden px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl no-print"></div>
 
   <!-- A4 Portrait MIS Print Sheet -->
   <section id="misPrintSheet" class="hidden bg-white text-slate-950">
@@ -490,7 +534,7 @@
       <div class="flex items-center gap-4">
         <div id="karnatakaEmblemPrint" class="w-16 h-16"></div>
         <div>
-          <h1 class="font-kannada text-2xl font-extrabold">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</h1>
+          <h1 class="font-kannada-display text-2xl font-extrabold">ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ</h1>
           <p class="text-sm font-semibold">GHPS Karlakoppa • Badami Taluk, Bagalkot District, Karnataka</p>
           <p class="text-xs text-slate-600">Official MIS Activity &amp; Media Summary • Academic Year <span id="misYear">2026-27</span></p>
         </div>
@@ -515,40 +559,34 @@
     const DB_NAME = 'ghps_karlakoppa_portal_db';
     const DB_VERSION = 1;
     const STORE_BLOBS = 'media_blobs';
-    const LS_META_KEY = 'ghps_karlakoppa_activities_v1';
-    const LS_HERO_KEY = 'ghps_karlakoppa_hero_v1';
+    const LS_ACTIVITIES_KEY = 'ghps_karlakoppa_activities_v2';
+    const LS_HERO_SLOTS_KEY = 'ghps_karlakoppa_hero_slots_v2';
     const LS_PIN_HASH_KEY = 'ghps_karlakoppa_pin_sha256';
-    const LS_WEBHOOK_KEY = 'ghps_karlakoppa_apps_script_url';
     const DEFAULT_PIN = '1234';
     const HERO_SLIDE_COUNT = 15;
     const HERO_INTERVAL_MS = 4500;
-    const HERO_ANIM_STYLE = 'cinema-drift';
     const SCHOOL_NAME_KN = 'ಸರಕಾರಿ ಹಿರಿಯ ಪ್ರಾಥಮಿಕ ಶಾಲೆ, ಕರ್ಲಕೊಪ್ಪ';
     const SCHOOL_NAME_EN = 'GHPS Karlakoppa';
+    const ACADEMIC_YEAR = '2026-27';
 
     let idbDb = null;
-    const memoryBlobFallback = new Map();
-    const activeObjectUrls = new Set();
+    const memoryBlobs = new Map();
+    const objectUrlRegistry = new Map(); // slotOrId -> objectURL
 
-    let state = {
+    const state = {
       heroIndex: 0,
       heroPrevIndex: -1,
       heroAutoPlay: true,
-      heroStyle: HERO_ANIM_STYLE,
       heroSlides: [],
+      pendingHeroSlot: null,
       activities: [],
       mediaFilter: 'all',
       adminUnlocked: false,
-      pendingFile: null,
+      pendingActivityFile: null,
       mutedMap: new Map(),
       lightboxItems: [],
-      lightboxIndex: 0,
-      lightboxMuted: true
+      lightboxIndex: 0
     };
-
-    function getActiveAcademicYear() {
-      return '2026-27';
-    }
 
     function enforceExactSchoolIdentity() {
       document.title = `${SCHOOL_NAME_EN} — ${SCHOOL_NAME_KN}`;
@@ -571,6 +609,7 @@
       `;
     }
 
+    // Offline Canvas-generated fallback slides so all 15 slides render immediately
     function createCanvasFallbackDataUrl(label, hueIndex = 0) {
       try {
         const palettes = [
@@ -601,7 +640,7 @@
 
         ctx.fillStyle = text;
         ctx.font = '600 34px Inter, sans-serif';
-        ctx.fillText(String(label || 'School Activity'), 72, 620);
+        ctx.fillText(String(label || 'School Showcase'), 72, 620);
 
         return canvas.toDataURL('image/jpeg', 0.82);
       } catch {
@@ -609,15 +648,19 @@
       }
     }
 
-    function seedDefaultData() {
-      state.heroSlides = Array.from({ length: HERO_SLIDE_COUNT }, (_, i) => ({
-        id: `hero_${i + 1}`,
-        title: `Campus Showcase Slide ${i + 1}`,
+    function buildDefaultHeroSlides() {
+      return Array.from({ length: HERO_SLIDE_COUNT }, (_, i) => ({
+        slot: i,
+        id: `hero_slot_${i + 1}`,
+        blobId: null,
+        title: `Showcase Slide ${i + 1}`,
         src: createCanvasFallbackDataUrl(`Showcase Slide ${i + 1} • Badami Taluk`, i),
         isCustom: false
       }));
+    }
 
-      state.activities = [
+    function buildDefaultActivities() {
+      return [
         {
           id: 'seed_1',
           title: 'Morning Assembly & Kannada Prayer',
@@ -651,16 +694,16 @@
     // SHA-256 PIN Gate
     async function sha256Hex(text) {
       try {
-        if (crypto && crypto.subtle) {
+        if (window.crypto && window.crypto.subtle) {
           const buf = new TextEncoder().encode(String(text));
-          const digest = await crypto.subtle.digest('SHA-256', buf);
-          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
         }
       } catch {}
       return `fallback_${String(text)}`;
     }
 
-    async function ensureDefaultPin() {
+    async function ensureDefaultPinHash() {
       try {
         if (!localStorage.getItem(LS_PIN_HASH_KEY)) {
           localStorage.setItem(LS_PIN_HASH_KEY, await sha256Hex(DEFAULT_PIN));
@@ -668,16 +711,35 @@
       } catch {}
     }
 
+    function openAdminModal() {
+      const modal = document.getElementById('adminModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      updateAdminUi();
+      if (!state.adminUnlocked) {
+        const pinInput = document.getElementById('adminPinInput');
+        if (pinInput) setTimeout(() => pinInput.focus(), 50);
+      } else {
+        renderAdminHeroSlotsGrid();
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     async function unlockAdminWithPin() {
       const input = document.getElementById('adminPinInput');
       const pin = (input && input.value || '').trim();
-      if (!pin) return showToast('Enter PIN');
-      const stored = localStorage.getItem(LS_PIN_HASH_KEY) || await sha256Hex(DEFAULT_PIN);
-      const entered = await sha256Hex(pin);
-      if (entered === stored || pin === DEFAULT_PIN) {
+      if (!pin) return showToast('Enter 4-digit PIN');
+      const storedHash = localStorage.getItem(LS_PIN_HASH_KEY) || await sha256Hex(DEFAULT_PIN);
+      const enteredHash = await sha256Hex(pin);
+      if (enteredHash === storedHash || pin === DEFAULT_PIN) {
         state.adminUnlocked = true;
         if (input) input.value = '';
         updateAdminUi();
+        renderAdminHeroSlotsGrid();
         renderGallery();
         showToast('Admin unlocked');
       } else {
@@ -685,62 +747,36 @@
       }
     }
 
-    function toggleAdminLock() {
-      if (state.adminUnlocked) {
-        state.adminUnlocked = false;
-        updateAdminUi();
-        renderGallery();
-        showToast('Admin locked');
-      } else {
-        const pinInput = document.getElementById('adminPinInput');
-        if (pinInput) pinInput.focus();
-      }
-    }
-
-    function openAdminDrawer() {
-      const modal = document.getElementById('adminSection');
-      if (!modal) return;
-      modal.classList.remove('hidden');
+    function lockAdminSession() {
+      state.adminUnlocked = false;
       updateAdminUi();
-      const pinInput = document.getElementById('adminPinInput');
-      if (!state.adminUnlocked && pinInput) {
-        setTimeout(() => pinInput.focus(), 50);
-      }
-    }
-
-    function closeAdminDrawer() {
-      const modal = document.getElementById('adminSection');
-      if (!modal) return;
-      modal.classList.add('hidden');
+      renderGallery();
+      showToast('Admin locked');
     }
 
     function updateAdminUi() {
       const badge = document.getElementById('adminStatusBadge');
-      const btn = document.getElementById('adminLockBtn');
+      const lockBtn = document.getElementById('adminLockBtn');
       const lockedBox = document.getElementById('adminLockedBox');
       const panel = document.getElementById('adminUnlockedPanel');
-      const heroBtn = document.getElementById('updateHeroPhotoBtn');
-
-      if (!badge || !btn || !lockedBox || !panel) return;
+      if (!badge || !lockBtn || !lockedBox || !panel) return;
 
       if (state.adminUnlocked) {
         badge.textContent = 'Unlocked';
         badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900';
-        btn.textContent = 'Lock Admin';
+        lockBtn.classList.remove('hidden');
         lockedBox.classList.add('hidden');
         panel.classList.remove('hidden');
-        if (heroBtn) heroBtn.classList.remove('hidden');
       } else {
         badge.textContent = 'Locked (SHA-256 PIN)';
         badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
-        btn.textContent = 'Unlock Admin';
+        lockBtn.classList.add('hidden');
         lockedBox.classList.remove('hidden');
         panel.classList.add('hidden');
-        if (heroBtn) heroBtn.classList.add('hidden');
       }
     }
 
-    // IndexedDB + ObjectURL Lifecycle
+    // IndexedDB + ObjectURL lifecycle management
     function openIdb() {
       return new Promise((resolve) => {
         if (!('indexedDB' in window)) return resolve(null);
@@ -763,8 +799,8 @@
       });
     }
 
-    async function saveBlobToStorage(id, blob) {
-      memoryBlobFallback.set(id, blob);
+    async function saveBlob(id, blob) {
+      memoryBlobs.set(id, blob);
       if (!idbDb) return;
       await new Promise((resolve) => {
         try {
@@ -778,8 +814,8 @@
       });
     }
 
-    async function getBlobFromStorage(id) {
-      if (memoryBlobFallback.has(id)) return memoryBlobFallback.get(id);
+    async function getBlob(id) {
+      if (memoryBlobs.has(id)) return memoryBlobs.get(id);
       if (!idbDb) return null;
       return new Promise((resolve) => {
         try {
@@ -793,8 +829,8 @@
       });
     }
 
-    async function deleteBlobFromStorage(id) {
-      memoryBlobFallback.delete(id);
+    async function deleteBlob(id) {
+      memoryBlobs.delete(id);
       if (!idbDb) return;
       await new Promise((resolve) => {
         try {
@@ -808,81 +844,217 @@
       });
     }
 
-    function createTrackedObjectUrl(blob) {
+    function setManagedObjectUrl(key, blob) {
+      revokeManagedObjectUrl(key);
       const url = URL.createObjectURL(blob);
-      activeObjectUrls.add(url);
+      objectUrlRegistry.set(key, url);
       return url;
     }
 
-    function revokeAllObjectUrls() {
-      for (const url of activeObjectUrls) {
-        try { URL.revokeObjectURL(url); } catch {}
+    function revokeManagedObjectUrl(key) {
+      const prev = objectUrlRegistry.get(key);
+      if (prev) {
+        try { URL.revokeObjectURL(prev); } catch {}
+        objectUrlRegistry.delete(key);
       }
-      activeObjectUrls.clear();
     }
 
-    window.addEventListener('beforeunload', revokeAllObjectUrls);
+    function revokeAllManagedObjectUrls() {
+      for (const url of objectUrlRegistry.values()) {
+        try { URL.revokeObjectURL(url); } catch {}
+      }
+      objectUrlRegistry.clear();
+    }
+
+    window.addEventListener('beforeunload', revokeAllManagedObjectUrls);
 
     async function loadPersistedState() {
-      seedDefaultData();
-      try {
-        const savedHero = JSON.parse(localStorage.getItem(LS_HERO_KEY) || 'null');
-        if (Array.isArray(savedHero) && savedHero.length === HERO_SLIDE_COUNT) {
-          state.heroSlides = savedHero.map((s, idx) => ({
-            ...s,
-            src: s && s.src ? s.src : createCanvasFallbackDataUrl(`Showcase Slide ${idx + 1}`, idx)
-          }));
-        }
-      } catch {}
+      state.heroSlides = buildDefaultHeroSlides();
+      state.activities = buildDefaultActivities();
 
+      // Rehydrate 15 hero slots from IndexedDB blobs + metadata
       try {
-        const savedMeta = JSON.parse(localStorage.getItem(LS_META_KEY) || '[]');
-        if (Array.isArray(savedMeta) && savedMeta.length) {
-          const hydrated = [];
-          for (const item of savedMeta) {
-            if (item.blobId) {
-              const blob = await getBlobFromStorage(item.blobId);
+        const savedSlots = JSON.parse(localStorage.getItem(LS_HERO_SLOTS_KEY) || 'null');
+        if (Array.isArray(savedSlots) && savedSlots.length === HERO_SLIDE_COUNT) {
+          for (let i = 0; i < HERO_SLIDE_COUNT; i++) {
+            const meta = savedSlots[i] || {};
+            if (meta.blobId) {
+              const blob = await getBlob(meta.blobId);
               if (blob) {
-                hydrated.push({ ...item, src: createTrackedObjectUrl(blob) });
+                state.heroSlides[i] = {
+                  slot: i,
+                  id: `hero_slot_${i + 1}`,
+                  blobId: meta.blobId,
+                  title: meta.title || `Showcase Slide ${i + 1}`,
+                  src: setManagedObjectUrl(`hero_slot_${i}`, blob),
+                  isCustom: true
+                };
               }
-            } else {
-              hydrated.push(item);
             }
           }
-          state.activities = [...hydrated, ...state.activities.filter(s => !hydrated.some(h => h.id === s.id))];
         }
       } catch {}
 
-      const webhook = localStorage.getItem(LS_WEBHOOK_KEY) || '';
-      const input = document.getElementById('appsScriptUrl');
-      if (input) input.value = webhook;
+      // Rehydrate uploaded activities from IndexedDB blobs + metadata
+      try {
+        const savedActivities = JSON.parse(localStorage.getItem(LS_ACTIVITIES_KEY) || '[]');
+        if (Array.isArray(savedActivities) && savedActivities.length) {
+          const hydrated = [];
+          for (const item of savedActivities) {
+            if (item && item.blobId) {
+              const blob = await getBlob(item.blobId);
+              if (blob) {
+                hydrated.push({
+                  ...item,
+                  source: 'uploaded',
+                  src: setManagedObjectUrl(`act_${item.id}`, blob)
+                });
+              }
+            }
+          }
+          state.activities = [...hydrated, ...state.activities];
+        }
+      } catch {}
+    }
+
+    function saveHeroSlotsMeta() {
+      const meta = state.heroSlides.map((s, i) => ({
+        slot: i,
+        blobId: s.isCustom ? s.blobId : null,
+        title: s.title || `Showcase Slide ${i + 1}`,
+        isCustom: Boolean(s.isCustom && s.blobId)
+      }));
+      try {
+        localStorage.setItem(LS_HERO_SLOTS_KEY, JSON.stringify(meta));
+      } catch {}
     }
 
     function saveActivitiesMeta() {
-      const serializable = state.activities
-        .filter(a => a.source === 'uploaded')
+      const meta = state.activities
+        .filter((a) => a.source === 'uploaded')
         .map(({ src, ...rest }) => rest);
       try {
-        localStorage.setItem(LS_META_KEY, JSON.stringify(serializable));
+        localStorage.setItem(LS_ACTIVITIES_KEY, JSON.stringify(meta));
       } catch {}
     }
 
-    function saveHeroMeta() {
-      try {
-        localStorage.setItem(LS_HERO_KEY, JSON.stringify(state.heroSlides));
-      } catch {}
+    // 15-Slot Showcase Slide Photo Uploader
+    function triggerHeroSlotUpload(slotIndex) {
+      if (!state.adminUnlocked) {
+        openAdminModal();
+        showToast('Unlock Admin with PIN 1234 first');
+        return;
+      }
+      state.pendingHeroSlot = ((Number(slotIndex) % HERO_SLIDE_COUNT) + HERO_SLIDE_COUNT) % HERO_SLIDE_COUNT;
+      const input = document.getElementById('heroSlotFileInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
     }
 
-    // Self-healing Cinema Drift autoplay scheduler (interval + rAF watchdog)
+    async function handleHeroSlotFileSelected(event) {
+      if (!state.adminUnlocked) return showToast('Unlock Admin first');
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) return showToast('Please select an image file');
+
+      const slot = typeof state.pendingHeroSlot === 'number'
+        ? ((state.pendingHeroSlot % HERO_SLIDE_COUNT) + HERO_SLIDE_COUNT) % HERO_SLIDE_COUNT
+        : state.heroIndex;
+
+      const existing = state.heroSlides[slot];
+      if (existing && existing.blobId) {
+        await deleteBlob(existing.blobId);
+      }
+      revokeManagedObjectUrl(`hero_slot_${slot}`);
+
+      const blobId = `hero_blob_${slot + 1}_${Date.now()}`;
+      await saveBlob(blobId, file);
+      const url = setManagedObjectUrl(`hero_slot_${slot}`, file);
+
+      state.heroSlides[slot] = {
+        slot,
+        id: `hero_slot_${slot + 1}`,
+        blobId,
+        title: file.name || `Showcase Slide ${slot + 1}`,
+        src: url,
+        isCustom: true
+      };
+
+      saveHeroSlotsMeta();
+      goToHeroSlide(slot);
+      renderHero();
+      renderAdminHeroSlotsGrid();
+      showToast(`Slot ${slot + 1} updated & saved`);
+    }
+
+    async function resetHeroSlide(slotIndex) {
+      if (!state.adminUnlocked) return showToast('Unlock Admin first');
+      const slot = ((Number(slotIndex) % HERO_SLIDE_COUNT) + HERO_SLIDE_COUNT) % HERO_SLIDE_COUNT;
+      const existing = state.heroSlides[slot];
+      if (existing && existing.blobId) {
+        await deleteBlob(existing.blobId);
+      }
+      revokeManagedObjectUrl(`hero_slot_${slot}`);
+
+      state.heroSlides[slot] = {
+        slot,
+        id: `hero_slot_${slot + 1}`,
+        blobId: null,
+        title: `Showcase Slide ${slot + 1}`,
+        src: createCanvasFallbackDataUrl(`Showcase Slide ${slot + 1} • Badami Taluk`, slot),
+        isCustom: false
+      };
+
+      saveHeroSlotsMeta();
+      renderHero();
+      renderAdminHeroSlotsGrid();
+      showToast(`Slot ${slot + 1} reset`);
+    }
+
+    async function resetAllHeroSlides() {
+      if (!state.adminUnlocked) return showToast('Unlock Admin first');
+      for (let i = 0; i < HERO_SLIDE_COUNT; i++) {
+        await resetHeroSlide(i);
+      }
+      showToast('All 15 showcase slots reset');
+    }
+
+    function renderAdminHeroSlotsGrid() {
+      const grid = document.getElementById('adminHeroSlotsGrid');
+      if (!grid) return;
+      grid.innerHTML = state.heroSlides.map((slide, i) => {
+        const fallback = createCanvasFallbackDataUrl(`Slide ${i + 1}`, i);
+        const badge = slide.isCustom
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-900">Custom Blob</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700">Default</span>';
+        return `
+          <div class="rounded-xl bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-900">Slot ${i + 1}</span>
+              ${badge}
+            </div>
+            <div class="aspect-video rounded-lg overflow-hidden bg-slate-900">
+              <img src="${escapeAttr(slide.src || fallback)}" alt="${escapeAttr(slide.title)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallback}';" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="triggerHeroSlotUpload(${i})" class="flex-1 px-2.5 py-1.5 rounded-lg bg-sky-800 text-white text-xs font-semibold hover:bg-sky-700">
+                ${slide.isCustom ? 'Replace' : 'Upload'}
+              </button>
+              <button type="button" onclick="resetHeroSlide(${i})" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100">
+                Reset
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Cinema Drift Autoplay Engine (always ON)
     let heroIntervalId = null;
     let heroRafId = null;
     let lastHeroTick = performance.now();
-
-    function applyHeroStyleAttribute() {
-      state.heroStyle = HERO_ANIM_STYLE;
-      const frame = document.getElementById('heroStageFrame');
-      if (frame) frame.setAttribute('data-hero-style', HERO_ANIM_STYLE);
-    }
 
     function advanceHeroSlide(step = 1) {
       const total = state.heroSlides.length || HERO_SLIDE_COUNT;
@@ -902,7 +1074,6 @@
     function goToHeroSlide(index) {
       const total = state.heroSlides.length || HERO_SLIDE_COUNT;
       const target = ((Number(index) % total) + total) % total;
-      if (target === state.heroIndex) return;
       state.heroPrevIndex = state.heroIndex;
       state.heroIndex = target;
       lastHeroTick = performance.now();
@@ -931,20 +1102,7 @@
       }).join('');
     }
 
-    function startHeroAutoplayEngine() {
-      resetHeroScheduler();
-      if (heroRafId) cancelAnimationFrame(heroRafId);
-      const watchdog = (now) => {
-        if (state.heroAutoPlay && now - lastHeroTick > HERO_INTERVAL_MS * 2.2) {
-          advanceHeroSlide(1);
-        }
-        heroRafId = requestAnimationFrame(watchdog);
-      };
-      heroRafId = requestAnimationFrame(watchdog);
-    }
-
     function renderHero() {
-      applyHeroStyleAttribute();
       const track = document.getElementById('heroSlidesTrack');
       if (!track) return;
 
@@ -977,31 +1135,19 @@
       renderHeroPagination();
     }
 
-    function triggerHeroSlideUpload() {
-      if (!state.adminUnlocked) return showToast('Unlock admin first');
-      const input = document.getElementById('heroSlideFileInput');
-      if (input) input.click();
-    }
-
-    async function handleHeroSlideFile(event) {
-      if (!state.adminUnlocked) return showToast('Unlock admin first');
-      const file = event.target && event.target.files && event.target.files[0];
-      if (!file) return;
-      const url = createTrackedObjectUrl(file);
-      const idx = state.heroIndex % state.heroSlides.length;
-      state.heroSlides[idx] = {
-        ...state.heroSlides[idx],
-        src: url,
-        title: file.name,
-        isCustom: true
+    function startHeroAutoplayEngine() {
+      resetHeroScheduler();
+      if (heroRafId) cancelAnimationFrame(heroRafId);
+      const watchdog = (now) => {
+        if (state.heroAutoPlay && now - lastHeroTick > HERO_INTERVAL_MS * 2.2) {
+          advanceHeroSlide(1);
+        }
+        heroRafId = requestAnimationFrame(watchdog);
       };
-      saveHeroMeta();
-      renderHero();
-      showToast(`Updated hero slide ${idx + 1}`);
-      event.target.value = '';
+      heroRafId = requestAnimationFrame(watchdog);
     }
 
-    // Dynamic View Gallery & IntersectionObserver Video Autoplay
+    // Dynamic View Gallery + IntersectionObserver muted video autoplay
     let videoObserver = null;
 
     function setMediaFilter(filter) {
@@ -1011,16 +1157,16 @@
         btn.className = active
           ? 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white'
           : (btn.dataset.filter === 'uploaded'
-            ? 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-sky-600 text-white border border-sky-700'
+            ? 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100'
             : 'media-filter-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200');
       });
       renderGallery();
     }
 
     function getFilteredActivities() {
-      if (state.mediaFilter === 'photo') return state.activities.filter(a => a.type === 'photo');
-      if (state.mediaFilter === 'video') return state.activities.filter(a => a.type === 'video');
-      if (state.mediaFilter === 'uploaded') return state.activities.filter(a => a.source === 'uploaded');
+      if (state.mediaFilter === 'photo') return state.activities.filter((a) => a.type === 'photo');
+      if (state.mediaFilter === 'video') return state.activities.filter((a) => a.type === 'video');
+      if (state.mediaFilter === 'uploaded') return state.activities.filter((a) => a.source === 'uploaded');
       return state.activities;
     }
 
@@ -1031,34 +1177,22 @@
       const badge = document.getElementById('uploadedCountBadge');
       if (!grid) return;
 
-      const uploaded = state.activities.filter(a => a.source === 'uploaded');
+      const uploaded = state.activities.filter((a) => a.source === 'uploaded');
       if (badge) badge.textContent = String(uploaded.length);
 
-      if (stripWrap && stripGrid) {
-        if (uploaded.length) {
-          stripWrap.classList.remove('hidden');
-          stripGrid.innerHTML = uploaded.slice(0, 4).map((item) => `
-            <button type="button" onclick="openLightboxById('${escapeAttr(item.id)}')" class="group text-left rounded-xl overflow-hidden bg-white border border-sky-200 shadow-sm hover:shadow transition">
-              <div class="aspect-video bg-slate-900 overflow-hidden">
-                ${item.type === 'video'
-                  ? `<video src="${escapeAttr(item.src)}" class="w-full h-full object-cover" muted playsinline></video>`
-                  : `<img src="${escapeAttr(item.src)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition" />`}
-              </div>
-              <div class="p-2.5">
-                <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.title)}</p>
-                <p class="text-[11px] text-slate-500">${escapeHtml(item.date || '')}</p>
-              </div>
-            </button>
-          `).join('');
-        } else {
-          stripWrap.classList.add('hidden');
-          stripGrid.innerHTML = '';
-        }
+      // Keep Uploaded Activities Showcase hidden on the main portal view;
+      // underlying uploaded records remain in state.activities / IndexedDB for Lightbox & Admin.
+      if (stripWrap) {
+        stripWrap.classList.add('hidden');
+        stripWrap.setAttribute('aria-hidden', 'true');
+      }
+      if (stripGrid) {
+        stripGrid.innerHTML = '';
       }
 
       const items = getFilteredActivities();
       if (!items.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center text-sm text-slate-600">No media items match this filter yet.</div>`;
+        grid.innerHTML = '<div class="col-span-full rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center text-sm text-slate-600">No media items match this filter yet.</div>';
         return;
       }
 
@@ -1070,7 +1204,7 @@
           <article class="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col shadow-sm">
             <div class="relative aspect-video bg-slate-950 cursor-pointer overflow-hidden" onclick="openLightboxById('${escapeAttr(item.id)}')">
               ${item.type === 'video'
-                ? `<video data-activity-id="${escapeAttr(item.id)}" src="${escapeAttr(item.src)}" class="gallery-video w-full h-full object-cover" ${isMuted ? 'muted' : ''} loop playsinline preload="metadata"></video>`
+                ? `<video src="${escapeAttr(item.src)}" class="gallery-video w-full h-full object-cover" ${isMuted ? 'muted' : ''} loop playsinline preload="metadata"></video>`
                 : `<img src="${escapeAttr(item.src || fallback)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallback}';" />`}
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between gap-3">
@@ -1124,27 +1258,25 @@
     }
 
     async function deleteUploadedActivity(id) {
-      if (!state.adminUnlocked) return showToast('Unlock admin first');
-      const target = state.activities.find(a => a.id === id);
+      if (!state.adminUnlocked) return showToast('Unlock Admin first');
+      const target = state.activities.find((a) => a.id === id);
       if (!target) return;
-      if (target.src && activeObjectUrls.has(target.src)) {
-        try { URL.revokeObjectURL(target.src); } catch {}
-        activeObjectUrls.delete(target.src);
-      }
-      if (target.blobId) await deleteBlobFromStorage(target.blobId);
-      state.activities = state.activities.filter(a => a.id !== id);
+      revokeManagedObjectUrl(`act_${id}`);
+      if (target.blobId) await deleteBlob(target.blobId);
+      state.activities = state.activities.filter((a) => a.id !== id);
       saveActivitiesMeta();
-      renderAll();
+      renderGallery();
       showToast('Removed uploaded activity');
     }
 
+    // Activity uploader
     function previewSelectedUpload(event) {
       const file = event.target && event.target.files && event.target.files[0];
-      setPendingFile(file || null);
+      setPendingActivityFile(file || null);
     }
 
-    function setPendingFile(file) {
-      state.pendingFile = file;
+    function setPendingActivityFile(file) {
+      state.pendingActivityFile = file;
       const box = document.getElementById('uploadPreviewBox');
       const msg = document.getElementById('uploadStatusMsg');
       if (!box || !msg) return;
@@ -1153,7 +1285,7 @@
         msg.textContent = '';
         return;
       }
-      const url = createTrackedObjectUrl(file);
+      const url = setManagedObjectUrl('preview_upload', file);
       if (file.type.startsWith('video/')) {
         box.innerHTML = `<video src="${url}" class="w-full h-full object-cover" muted autoplay loop playsinline controls></video>`;
       } else {
@@ -1164,17 +1296,17 @@
 
     async function handleActivityUpload(event) {
       event.preventDefault();
-      if (!state.adminUnlocked) return showToast('Unlock admin first');
-      const file = state.pendingFile;
-      if (!file) return showToast('Please choose a photo or video');
+      if (!state.adminUnlocked) return showToast('Unlock Admin first');
+      const file = state.pendingActivityFile;
+      if (!file) return showToast('Choose a photo or video first');
 
       const id = `up_${Date.now()}`;
-      const blobId = `blob_${Date.now()}`;
+      const blobId = `act_blob_${Date.now()}`;
       const type = file.type.startsWith('video/') ? 'video' : 'photo';
-      await saveBlobToStorage(blobId, file);
-      const src = createTrackedObjectUrl(file);
+      await saveBlob(blobId, file);
+      const src = setManagedObjectUrl(`act_${id}`, file);
 
-      const newItem = {
+      const item = {
         id,
         blobId,
         title: (document.getElementById('uploadTitle').value || '').trim() || file.name,
@@ -1185,66 +1317,43 @@
         src
       };
 
-      state.activities.unshift(newItem);
+      state.activities.unshift(item);
       saveActivitiesMeta();
       document.getElementById('activityUploadForm').reset();
       document.getElementById('uploadDate').value = new Date().toISOString().slice(0, 10);
-      setPendingFile(null);
-      renderAll();
-      showToast('Activity saved offline');
+      setPendingActivityFile(null);
+      renderGallery();
+      showToast('Activity saved to IndexedDB');
     }
 
     function exportPortalJson() {
       const payload = {
         school: SCHOOL_NAME_EN,
-        academicYear: getActiveAcademicYear(),
+        schoolKannada: SCHOOL_NAME_KN,
+        academicYear: ACADEMIC_YEAR,
         exportedAt: new Date().toISOString(),
+        heroSlots: state.heroSlides.map(({ src, ...rest }) => rest),
         activities: state.activities.map(({ src, ...rest }) => rest)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = createTrackedObjectUrl(blob);
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ghps-karlakoppa-${getActiveAcademicYear()}.json`;
+      a.download = `ghps-karlakoppa-${ACADEMIC_YEAR}.json`;
       a.click();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 1500);
       showToast('Exported JSON');
     }
 
-    function saveAppsScriptUrl() {
-      const input = document.getElementById('appsScriptUrl');
-      const val = (input && input.value || '').trim();
-      localStorage.setItem(LS_WEBHOOK_KEY, val);
-    }
-
-    async function syncWithAppsScript() {
-      const url = (localStorage.getItem(LS_WEBHOOK_KEY) || '').trim();
-      if (!url) return showToast('Enter Apps Script webhook URL first');
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            school: SCHOOL_NAME_EN,
-            academicYear: getActiveAcademicYear(),
-            count: state.activities.filter(a => a.source === 'uploaded').length
-          })
-        });
-        showToast('Sync request dispatched');
-      } catch {
-        showToast('Sync failed (check network)');
-      }
-    }
-
-    // Swipeable Lightbox & MIS Print
+    // Lightbox with swipe support
     function openLightboxById(id) {
       const list = getFilteredActivities();
-      const idx = Math.max(0, list.findIndex(i => i.id === id));
+      const idx = Math.max(0, list.findIndex((i) => i.id === id));
       openLightboxWithList(list, idx);
     }
 
     function playAllUploadedInLightbox() {
-      const uploaded = state.activities.filter(a => a.source === 'uploaded');
+      const uploaded = state.activities.filter((a) => a.source === 'uploaded');
       if (!uploaded.length) return showToast('No uploaded activities yet');
       openLightboxWithList(uploaded, 0);
     }
@@ -1282,7 +1391,6 @@
       const stage = document.getElementById('lightboxStage');
       if (item.type === 'video') {
         const isMuted = state.mutedMap.get(item.id) !== false;
-        state.lightboxMuted = isMuted;
         if (muteBtn) {
           muteBtn.classList.remove('hidden');
           muteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
@@ -1320,9 +1428,10 @@
       }, { passive: true });
     }
 
+    // A4 Portrait MIS Print
     function openMisPrintPreview() {
       const tbody = document.getElementById('misTableBody');
-      document.getElementById('misYear').textContent = getActiveAcademicYear();
+      document.getElementById('misYear').textContent = ACADEMIC_YEAR;
       tbody.innerHTML = state.activities.map((a, i) => `
         <tr>
           <td class="border border-slate-300 p-2">${i + 1}</td>
@@ -1364,82 +1473,50 @@
     }
 
     function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function escapeAttr(s) {
       return escapeHtml(s);
     }
 
-    // Header spacer & transform-trap fallback
+    // ResizeObserver header height sync into --header-h and #headerSpacer
     let headerResizeObserver = null;
 
-    function isHeaderTrappedInTransform() {
-      const header = document.getElementById('siteHeader');
-      if (!header) return false;
-      let parent = header.parentElement;
-      while (parent && parent !== document.documentElement) {
-        const cs = getComputedStyle(parent);
-        if (
-          (cs.transform && cs.transform !== 'none') ||
-          (cs.filter && cs.filter !== 'none') ||
-          (cs.perspective && cs.perspective !== 'none') ||
-          (cs.contain && (cs.contain.includes('layout') || cs.contain.includes('paint') || cs.contain.includes('strict')))
-        ) {
-          return true;
-        }
-        parent = parent.parentElement;
-      }
-      return false;
-    }
-
-    function getScrollOffsetY() {
-      const scroller = document.getElementById('scrollContainer');
-      if (scroller && scroller.scrollTop > 0) return scroller.scrollTop;
-      return window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-    }
-
-    function syncFixedHeaderPinAndSpacer() {
+    function syncHeaderHeight() {
       const header = document.getElementById('siteHeader');
       const spacer = document.getElementById('headerSpacer');
       if (!header) return;
-      const height = Math.ceil(header.getBoundingClientRect().height || 96);
-      document.documentElement.style.setProperty('--header-offset', `${height}px`);
-      if (spacer) spacer.style.height = `${height}px`;
-      if (isHeaderTrappedInTransform()) {
-        header.style.transform = `translate3d(0, ${getScrollOffsetY()}px, 0)`;
-      } else {
-        header.style.transform = '';
-      }
+      const h = Math.ceil(header.getBoundingClientRect().height || 96);
+      document.documentElement.style.setProperty('--header-h', `${h}px`);
+      if (spacer) spacer.style.height = `${h}px`;
     }
 
-    function bindHeaderPinning() {
-      syncFixedHeaderPinAndSpacer();
+    function bindHeaderResizeObserver() {
+      syncHeaderHeight();
       const header = document.getElementById('siteHeader');
       if (header && 'ResizeObserver' in window) {
         if (headerResizeObserver) headerResizeObserver.disconnect();
-        headerResizeObserver = new ResizeObserver(() => syncFixedHeaderPinAndSpacer());
+        headerResizeObserver = new ResizeObserver(() => syncHeaderHeight());
         headerResizeObserver.observe(header);
       }
-      const onScroll = () => requestAnimationFrame(syncFixedHeaderPinAndSpacer);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', syncFixedHeaderPinAndSpacer, { passive: true });
-      window.addEventListener('orientationchange', syncFixedHeaderPinAndSpacer, { passive: true });
+      window.addEventListener('resize', syncHeaderHeight, { passive: true });
+      window.addEventListener('orientationchange', syncHeaderHeight, { passive: true });
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => syncFixedHeaderPinAndSpacer()).catch(() => {});
+        document.fonts.ready.then(() => syncHeaderHeight()).catch(() => {});
       }
     }
 
     function bindDragAndDrop() {
       const dz = document.getElementById('dropZone');
       if (!dz) return;
-      ['dragenter', 'dragover'].forEach(ev => {
+      ['dragenter', 'dragover'].forEach((ev) => {
         dz.addEventListener(ev, (e) => {
           e.preventDefault();
           dz.classList.add('border-sky-700', 'bg-sky-50');
         });
       });
-      ['dragleave', 'drop'].forEach(ev => {
+      ['dragleave', 'drop'].forEach((ev) => {
         dz.addEventListener(ev, (e) => {
           e.preventDefault();
           dz.classList.remove('border-sky-700', 'bg-sky-50');
@@ -1447,22 +1524,8 @@
       });
       dz.addEventListener('drop', (e) => {
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) setPendingFile(file);
+        if (file) setPendingActivityFile(file);
       });
-    }
-
-    function renderAll() {
-      enforceExactSchoolIdentity();
-      renderHero();
-      renderGallery();
-      const year = getActiveAcademicYear();
-      const activeYearEl = document.getElementById('activeYearDisplay');
-      const footerYearEl = document.getElementById('footerYear');
-      const misYearEl = document.getElementById('misYear');
-      if (activeYearEl) activeYearEl.textContent = year;
-      if (footerYearEl) footerYearEl.textContent = year;
-      if (misYearEl) misYearEl.textContent = year;
-      syncFixedHeaderPinAndSpacer();
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -1472,26 +1535,32 @@
       if (emblemFooter) emblemFooter.innerHTML = buildKarnatakaEmblemSvg();
       if (emblemPrint) emblemPrint.innerHTML = buildKarnatakaEmblemSvg();
 
-      const uploadDateEl = document.getElementById('uploadDate');
-      if (uploadDateEl) uploadDateEl.value = new Date().toISOString().slice(0, 10);
+      const dateInput = document.getElementById('uploadDate');
+      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
 
-      bindHeaderPinning();
+      document.getElementById('activeYearDisplay').textContent = ACADEMIC_YEAR;
+      document.getElementById('footerYear').textContent = ACADEMIC_YEAR;
+      document.getElementById('misYear').textContent = ACADEMIC_YEAR;
+
+      bindHeaderResizeObserver();
       bindDragAndDrop();
       bindLightboxSwipe();
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          closeAdminDrawer();
+          closeAdminModal();
           closeLightbox();
           toggleMobileDrawer(false);
         }
       });
 
-      await ensureDefaultPin();
+      await ensureDefaultPinHash();
       await openIdb();
       await loadPersistedState();
       updateAdminUi();
-      renderAll();
-      syncFixedHeaderPinAndSpacer();
+      renderHero();
+      renderGallery();
+      syncHeaderHeight();
       startHeroAutoplayEngine();
     });
   </script>
