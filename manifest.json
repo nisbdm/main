@@ -1,7 +1,7 @@
 {
   "heroSlides": [
     { "slot": 1, "src": "https://res.cloudinary.com/h4etd1m5/image/upload/v1798022112/9.jpg", "title_en": "Slide 1", "title_kn": "ಸ್ಲೈಡ್ 1" },
-    { "slot": 2, "src": "./media/hero/02-62206.jpg", "title_en": "Slide 2", "title_kn": "ಸ್ಲೈಡ್ 2" },
+    { "slot": 2, "src": ".https://res.cloudinary.com/h4etd1m5/image/upload/v1798022112/9.jpg", "title_en": "Slide 2", "title_kn": "ಸ್ಲೈಡ್ 2" },
     { "slot": 3, "src": "./media/hero/03-62205.jpg", "title_en": "Slide 3", "title_kn": "ಸ್ಲೈಡ್ 3" },
     { "slot": 4, "src": "./media/hero/04-62201.jpg", "title_en": "Slide 4", "title_kn": "ಸ್ಲೈಡ್ 4" },
     { "slot": 5, "src": "./media/hero/05-62200.jpg", "title_en": "Slide 5", "title_kn": "ಸ್ಲೈಡ್ 5" },
